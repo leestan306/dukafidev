@@ -1,0 +1,13 @@
+---
+import AppLayout from '@/layouts/app.astro'
+import { AuthForm } from '@/components/app/AuthForm'
+---
+
+<AppLayout
+  title="Create an account"
+  eyebrow="Plugin authors"
+  lede="One account, and everything you publish belongs to it."
+  width="narrow"
+>
+  <AuthForm mode="signup" client:load />
+</AppLayout>

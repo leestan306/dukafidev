@@ -1,8 +1,26 @@
 # dukafi.dev
 
-The Dukafi landing page. Astro, static output, no client-side framework —
-which is the same claim the page itself makes about the product, so it would
-be a poor look to ship it any other way.
+The Dukafi landing page **and** the plugin registry frontend. Astro, static
+output — the marketing pages ship no JavaScript at all, which is the same
+claim they make about the product, so it would be a poor look otherwise.
+
+| | |
+|---|---|
+| `/` | the landing page |
+| `/plugins` | the public catalogue, searchable |
+| `/plugins/publishing` | the manifest format, for authors |
+| `/account/signup`, `/account/login` | accounts |
+| `/account` | publish a manifest URL, then watch what happened to it |
+| `/account/review` | the approval queue — visible only to the admin account |
+
+Everything under `/account` and `/plugins` is a React island talking to the Go
+registry at `PUBLIC_REGISTRY_URL` (`../mainApp/registry`). The session is an
+HttpOnly cookie set by that service; nothing here reads or stores a token,
+which is why the two must share a registrable domain — `dukafi.dev` and
+`registry.dukafi.dev`.
+
+`PUBLIC_REGISTRY_URL` is baked at **build time**, so pointing at a different
+registry means a rebuild. See `.env.example`.
 
 ```bash
 npm install

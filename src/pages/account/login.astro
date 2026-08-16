@@ -1,0 +1,8 @@
+---
+import AppLayout from '@/layouts/app.astro'
+import { AuthForm } from '@/components/app/AuthForm'
+---
+
+<AppLayout title="Sign in" eyebrow="Plugin authors" width="narrow">
+  <AuthForm mode="login" client:load />
+</AppLayout>

@@ -1,0 +1,8 @@
+---
+import AppLayout from '@/layouts/app.astro'
+import { Dashboard } from '@/components/app/Dashboard'
+---
+
+<AppLayout title="Your plugins" eyebrow="Account">
+  <Dashboard client:load />
+</AppLayout>

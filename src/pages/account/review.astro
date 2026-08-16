@@ -1,0 +1,12 @@
+---
+import AppLayout from '@/layouts/app.astro'
+import { ReviewQueue } from '@/components/app/ReviewQueue'
+---
+
+<AppLayout
+  title="Review queue"
+  eyebrow="Admin"
+  lede="Nothing reaches a store's plugin browser until it is approved here."
+>
+  <ReviewQueue client:load />
+</AppLayout>

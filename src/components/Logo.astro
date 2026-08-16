@@ -4,9 +4,11 @@
  * "u", which is why it is baseline-aligned rather than centred — it has to
  * read as a letter, not as an icon parked next to a word.
  *
- * Proportions come from the identity sheet, which sets the mark at 0.52em and
- * the tracking at -0.03em. Both are expressed in `em` here so one `size` prop
- * scales the whole lockup without a second set of numbers to keep in sync.
+ * The bag is larger than the identity sheet's 0.52em so it reads at cap
+ * height, and its viewBox is cropped to the glyph's own floor so that floor
+ * sits on the type baseline. Stroke is terracotta (`--brand-ink`); the
+ * letters inherit, so the U is a different colour from `d`/`kafi`. Tracking
+ * stays in `em` so one `size` prop scales the lockup.
  */
 interface Props {
   /** Cap size in px — everything else is derived from it. */
@@ -31,22 +33,22 @@ const { size = 26, variant = 'full', class: className = '' } = Astro.props
 >
   {variant === 'full' && <span>d</span>}
   <!--
-    Inline SVG, not an <img>: the mark takes `currentColor` so one component
-    serves the terracotta nav, the white footer on black, and the inverted
-    call-to-action without three exported files.
+    Inline SVG, not an <img>. Stroke is `--brand-ink` (not currentColor) so
+    the U stays terracotta when the letters are ink, white, or muted.
 
-    `viewBox` crops the 240x240 design canvas to the mark's own bounds so the
-    glyph fills its box — the stroke widths are authored against 240 units, so
-    cropping is the only way to keep the weight right at small sizes.
+    `viewBox` is cropped to the bag's own floor — including the stroke — so
+    that edge sits on the type baseline. Stroke widths are authored against
+    240 units; cropping is how the weight stays right at small sizes.
   -->
   <svg
-    viewBox="26 34 186 186"
+    viewBox="26 62 186 130"
     fill="none"
-    stroke="currentColor"
+    stroke="var(--brand-ink)"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
-    style={`width:0.52em;height:0.52em;${variant === 'full' ? 'margin:0 0.045em' : ''}`}
+    class="inline-block overflow-visible"
+    style={`width:0.78em;height:0.54em;transform:translateY(0.08em);${variant === 'full' ? 'margin:0 0.04em' : ''}`}
   >
     <path
       d="M46 72 L96 72 L100 92 Q103 104 112 104 L128 104 Q137 104 140 92 L144 72 L194 72"

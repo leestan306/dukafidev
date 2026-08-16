@@ -1,0 +1,23 @@
+---
+import AppLayout from '@/layouts/app.astro'
+import { PluginBrowser } from '@/components/app/PluginBrowser'
+---
+
+<AppLayout
+  eyebrow="Catalogue"
+  title="Plugins for Dukafi"
+  lede="Every listing here is served by its own author from their own host. This is the same catalogue a store's plugin browser reads, so what you see is what a merchant sees."
+>
+  <!--
+    client:load rather than client:visible: this island IS the page, so
+    deferring it would mean shipping an empty screen and filling it in.
+  -->
+  <PluginBrowser client:load />
+
+  <p class="mt-12 border-t border-rule pt-8 text-sm text-muted-foreground">
+    Built something? <a
+      href="/account/signup"
+      class="text-brand-ink underline underline-offset-4">Create an account</a
+    > and publish it — you keep hosting the files.
+  </p>
+</AppLayout>
