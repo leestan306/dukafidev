@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro'
+
+const columns = [
+  {
+    heading: 'Product',
+    links: [
+      ['How it works', '#how'],
+      ['The output', '#output'],
+      ['What is inside', '#inside'],
+      ['Where it is', '#status'],
+    ],
+  },
+  {
+    heading: 'Build on it',
+    links: [
+      ['Plugins', '#plugins'],
+      ['Plugin Soko', 'https://github.com/dukafi/core/tree/main/registry'],
+      ['Deploy', '#deploy'],
+    ],
+  },
+  {
+    heading: 'Source',
+    links: [
+      ['GitHub', 'https://github.com/dukafi/core'],
+      ['Container image', 'https://github.com/orgs/dukafi/packages'],
+    ],
+  },
+]
+
+const year = new Date().getFullYear()
+---
+
+<!-- The one full-strength inverted block on the page, and the last thing seen. -->
+<footer class="dark bg-background text-foreground">
+  <div class="mx-auto w-full max-w-6xl px-6 py-20 md:px-10">
+    <div class="grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+      <div>
+        <Logo size={30} />
+        <p class="mt-5 max-w-xs leading-relaxed text-muted-foreground">
+          Own your store. One click to live.
+        </p>
+        <a
+          href="#deploy"
+          class="mt-7 inline-block rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          Self-host it
+        </a>
+      </div>
+
+      {
+        columns.map((column) => (
+          <nav aria-label={column.heading}>
+            <h2 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              {column.heading}
+            </h2>
+            <ul class="mt-5 space-y-3">
+              {column.links.map(([label, href]) => (
+                <li>
+                  <a
+                    href={href}
+                    class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div
+      class="mt-16 flex flex-col gap-3 border-t border-rule pt-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} Dukafi. MIT licensed.</p>
+      <p>
+        The visual editor is a fork of
+        <a
+          href="https://github.com/CoreBunch/Instatic"
+          class="underline underline-offset-4 transition-colors hover:text-foreground"
+          >Instatic</a
+        >, used with attribution under the MIT licence.
+      </p>
+    </div>
+  </div>
+</footer>

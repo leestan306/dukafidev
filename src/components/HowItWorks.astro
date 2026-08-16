@@ -1,0 +1,105 @@
+---
+import Section from './Section.astro'
+
+const stages = [
+  {
+    step: '01',
+    name: 'Design',
+    where: 'browser editor',
+    body: 'A real canvas — multi-breakpoint frames, design tokens, reusable components, loops over collections. Page documents and catalog edits save as JSON to one SQLite file.',
+  },
+  {
+    step: '02',
+    name: 'Publish',
+    where: 'pure Ruby renderer',
+    body: 'Render functions take data and return strings. Every page bakes to disk, Tailwind compiles only the classes that actually appear in the output, and the whole site flips live with one atomic symlink swap.',
+  },
+  {
+    step: '03',
+    name: 'Serve',
+    where: 'static files + fragments',
+    body: 'A customer gets HTML straight off disk. Only the things that genuinely change per request — stock, cart, checkout — come back as small server-rendered HTMX fragments.',
+  },
+]
+
+const split = {
+  baked: [
+    ['Home, landing and content pages', 'change when you edit'],
+    ['Every /products/<slug>', 'one template, bound per product'],
+    ['Every /collections/<slug>', 'page 1 baked, deeper pages live'],
+    ['CSS bundle', 'content-hashed, used classes only'],
+  ],
+  live: [
+    ['Stock badge', 'true at the moment it is read'],
+    ['Cart badge and cart page', 'per session, never cacheable'],
+    ['Checkout and orders', 'authenticated, per customer'],
+    ['Collection pagination', 'query-driven'],
+  ],
+}
+---
+
+<Section
+  id="how"
+  eyebrow="How it works"
+  title="Static by default. Dynamic by necessity."
+  lede="Most commerce platforms render every page on every request because a handful of things on it are live. Dukafi classifies that per module, once, and hardcodes the answer — so merchants never think about caching and customers never wait for it."
+>
+  <ol class="mt-16 grid gap-px border border-rule bg-rule md:grid-cols-3">
+    {
+      stages.map((stage) => (
+        <li class="relative bg-background p-8">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-[11px] tracking-[0.18em] text-brand-ink">
+              {stage.step}
+            </span>
+            <h3 class="text-xl font-bold">{stage.name}</h3>
+          </div>
+          <p class="mt-1 font-mono text-[11px] tracking-wide text-muted-foreground">
+            {stage.where}
+          </p>
+          <p class="mt-6 text-sm leading-relaxed text-muted-foreground">{stage.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-14 grid gap-px border border-rule bg-rule md:grid-cols-2">
+    <div class="bg-background p-8">
+      <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+        Baked to disk at publish
+      </h3>
+      <dl class="mt-6 space-y-4">
+        {
+          split.baked.map(([what, why]) => (
+            <div class="border-b border-rule pb-4 last:border-0 last:pb-0">
+              <dt class="text-sm font-medium">{what}</dt>
+              <dd class="mt-0.5 text-sm text-muted-foreground">{why}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="bg-background p-8">
+      <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink">
+        Rendered live, every time
+      </h3>
+      <dl class="mt-6 space-y-4">
+        {
+          split.live.map(([what, why]) => (
+            <div class="border-b border-rule pb-4 last:border-0 last:pb-0">
+              <dt class="text-sm font-medium">{what}</dt>
+              <dd class="mt-0.5 text-sm text-muted-foreground">{why}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+
+  <p class="mt-8 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+    Editing one product in a five-hundred-product store re-bakes that product's
+    page and the collections it appears in — not the site. Dependencies are
+    recorded during the bake, so the publisher knows exactly what your change
+    touched.
+  </p>
+</Section>

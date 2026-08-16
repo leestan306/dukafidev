@@ -1,0 +1,56 @@
+---
+import Section from './Section.astro'
+
+const facts = [
+  {
+    title: 'You host your own files',
+    body: 'Serve a manifest at a URL you control — name, description, version, screenshots, download. Submit the URL once. Ship 1.4.0 to your own server and the catalogue follows on its own; approval is a judgement about you and your plugin, not about one archive.',
+  },
+  {
+    title: 'Paid and private, properly',
+    body: 'A licensed listing carries no download URL at all — only your redemption endpoint. A store posts its key to you and you hand back a short-lived link. We never see the key, never proxy the file, and never sit in the middle of your customer relationship.',
+  },
+  {
+    title: 'Checksums are not optional',
+    body: 'A free public download must publish its sha256. Without one, a store installing your archive is trusting the host completely and cannot tell your file from one swapped in after the fact.',
+  },
+]
+---
+
+<Section
+  id="plugins"
+  eyebrow="Plugins"
+  title="A catalogue, not a walled garden."
+  lede="The core ships no payment gateway at all — a store has the providers its owner chose to install, and no others. Everything else arrives the same way."
+  invert
+>
+  <div class="mt-16 grid gap-px border border-rule bg-rule md:grid-cols-3">
+    {
+      facts.map((fact) => (
+        <article class="bg-background p-8">
+          <h3 class="font-heading text-lg font-bold text-balance">{fact.title}</h3>
+          <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{fact.body}</p>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="mt-10 flex flex-col gap-6 border border-rule p-8 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink">
+        Plugin Soko
+      </p>
+      <p class="mt-3 max-w-xl leading-relaxed text-muted-foreground">
+        <em class="text-foreground not-italic">Soko</em> is Swahili for market —
+        the same root as <em class="text-foreground not-italic">duka</em>, shop.
+        It is the registry stores browse, and it is a small open Go service you
+        can also just run yourself.
+      </p>
+    </div>
+    <code
+      class="shrink-0 rounded-md border border-rule bg-muted px-4 py-3 font-mono text-xs text-muted-foreground"
+    >
+      ghcr.io/dukafi/plugin-soko
+    </code>
+  </div>
+</Section>

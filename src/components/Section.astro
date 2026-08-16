@@ -1,0 +1,52 @@
+---
+/**
+ * One ruled block. Every section on the page is one of these, which is what
+ * makes the page read as a single system rather than a stack of unrelated
+ * marketing panels.
+ *
+ * The eyebrow is set in mono because the identity sheet uses mono for labels
+ * and metadata — it is the typographic signal for "this is a caption, not a
+ * sentence".
+ */
+interface Props {
+  id?: string
+  eyebrow?: string
+  title?: string
+  lede?: string
+  /** Inverted block: black ground, used once, for the plugin marketplace. */
+  invert?: boolean
+  class?: string
+}
+
+const { id, eyebrow, title, lede, invert = false, class: className = '' } = Astro.props
+---
+
+<section
+  id={id}
+  class={`border-b border-rule ${invert ? 'dark bg-background text-foreground' : ''} ${className}`}
+>
+  <div class="mx-auto w-full max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    {
+      (eyebrow || title || lede) && (
+        <div class="max-w-3xl">
+          {eyebrow && (
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink">
+              {eyebrow}
+            </p>
+          )}
+          {title && (
+            <h2 class="mt-5 text-3xl leading-[1.1] font-bold text-balance md:text-5xl">
+              {title}
+            </h2>
+          )}
+          {lede && (
+            <p class="mt-5 text-lg leading-relaxed text-muted-foreground text-pretty">
+              {lede}
+            </p>
+          )}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>

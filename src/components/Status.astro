@@ -1,0 +1,67 @@
+---
+import Section from './Section.astro'
+
+/**
+ * The honest section. A pre-1.0 project whose landing page reads as finished
+ * loses the exact audience it is written for — and the people who self-host
+ * are the ones who find out first.
+ */
+const working = [
+  'Visual editor, page publishing, atomic live swaps',
+  'Catalog: products, variants, collections, CSV import',
+  'Responsive images and the used-class-only CSS bundle',
+  'Cart, checkout, orders, customer sign-in',
+  'Discounts scoped to catalog, collections or products',
+  'Reviews, ratings and loops over them',
+  'Payment providers as installable plugins',
+  'The plugin registry, and MCP access for coding agents',
+]
+
+const notYet = [
+  ['A polished starter theme', 'A fresh install gives you a working store, not yet a beautiful one out of the box.'],
+  ['Order emails', 'Confirmations are on screen. SMTP is next.'],
+  ['The performance layer', 'Baked pages are already served off disk; the render cache and the Caddy front are still to come.'],
+  ['Continuous backup', 'Copying two things works. Litestream and a rehearsed restore drill do not exist yet.'],
+]
+---
+
+<Section
+  id="status"
+  eyebrow="Where it actually is"
+  title="Pre-1.0, and honest about it."
+  lede="Dukafi is an active implementation you can run today. Here is the line between what works and what does not."
+>
+  <div class="mt-16 grid gap-px border border-rule bg-rule md:grid-cols-2">
+    <div class="bg-background p-8">
+      <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink">
+        Working today
+      </h3>
+      <ul class="mt-6 space-y-3">
+        {
+          working.map((item) => (
+            <li class="flex gap-3 text-sm leading-relaxed">
+              <span aria-hidden="true" class="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="bg-background p-8">
+      <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+        Not yet
+      </h3>
+      <dl class="mt-6 space-y-5">
+        {
+          notYet.map(([title, body]) => (
+            <div>
+              <dt class="text-sm font-medium">{title}</dt>
+              <dd class="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</Section>

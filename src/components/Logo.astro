@@ -1,0 +1,60 @@
+---
+/**
+ * The Dukafi lockup: `d` + the bag mark + `kafi`. The mark stands in for the
+ * "u", which is why it is baseline-aligned rather than centred — it has to
+ * read as a letter, not as an icon parked next to a word.
+ *
+ * Proportions come from the identity sheet, which sets the mark at 0.52em and
+ * the tracking at -0.03em. Both are expressed in `em` here so one `size` prop
+ * scales the whole lockup without a second set of numbers to keep in sync.
+ */
+interface Props {
+  /** Cap size in px — everything else is derived from it. */
+  size?: number
+  /** `mark` drops the wordmark, for tight spaces. */
+  variant?: 'full' | 'mark'
+  class?: string
+}
+
+const { size = 26, variant = 'full', class: className = '' } = Astro.props
+---
+
+<!--
+  role="img" + aria-label on the wrapper, so assistive tech hears "Dukafi"
+  rather than spelling out the two text fragments the mark sits between.
+-->
+<span
+  role="img"
+  aria-label="Dukafi"
+  class={`inline-flex items-baseline font-heading font-bold leading-none select-none ${className}`}
+  style={`font-size:${size}px;letter-spacing:-0.03em`}
+>
+  {variant === 'full' && <span>d</span>}
+  <!--
+    Inline SVG, not an <img>: the mark takes `currentColor` so one component
+    serves the terracotta nav, the white footer on black, and the inverted
+    call-to-action without three exported files.
+
+    `viewBox` crops the 240x240 design canvas to the mark's own bounds so the
+    glyph fills its box — the stroke widths are authored against 240 units, so
+    cropping is the only way to keep the weight right at small sizes.
+  -->
+  <svg
+    viewBox="26 34 186 186"
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    style={`width:0.52em;height:0.52em;${variant === 'full' ? 'margin:0 0.045em' : ''}`}
+  >
+    <path
+      d="M46 72 L96 72 L100 92 Q103 104 112 104 L128 104 Q137 104 140 92 L144 72 L194 72"
+      stroke-width="15"></path>
+    <path d="M98 112 A22 22 0 0 0 142 112" stroke-width="9"></path>
+    <path
+      d="M58 84 L76 166 Q82 182 100 182 L140 182 Q158 182 164 166 L182 84"
+      stroke-width="19"></path>
+  </svg>
+  {variant === 'full' && <span>kafi</span>}
+</span>

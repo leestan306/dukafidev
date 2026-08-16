@@ -1,36 +1,60 @@
-# Astro + React + TypeScript + shadcn/ui
+# dukafi.dev
 
-This is a template for a new Astro project with React, TypeScript, and shadcn/ui.
-
-## Adding components
-
-To add components to your app, run the following command:
+The Dukafi landing page. Astro, static output, no client-side framework —
+which is the same claim the page itself makes about the product, so it would
+be a poor look to ship it any other way.
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # → dist/
+npm run typecheck  # astro check
 ```
 
-This will place the ui components in the `src/components` directory.
+## Brand
 
-## Using components
+The identity lives in `../logogosandfavicons/`. Three values matter and are
+repeated nowhere else:
 
-To use the components in your app, import them in an `.astro` file:
+| | |
+|---|---|
+| Terracotta | `#9c3d1e` — the accent, and the only colour on the page that is not a neutral |
+| Display | Space Grotesk 700, tracking `-0.03em` |
+| Body / mono | Inter, JetBrains Mono |
 
-```astro
----
-import { Button } from "@/components/ui/button"
----
+All three faces are self-hosted through `@fontsource-variable`. A page about
+owning your own store should not fetch its type from Google on every visit.
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Astro App</title>
-  </head>
-  <body>
-    <div class="grid h-screen place-items-center content-center">
-      <Button>Button</Button>
-    </div>
-  </body>
-</html>
+`src/styles/global.css` overrides the shadcn neutral palette in a block of its
+own, so a component update cannot quietly revert the brand. Dark mode is the
+OS preference mirrored onto `<html class="dark">` by an inline script in
+`layouts/main.astro` — there is no theme switcher, because there is nothing
+here for a visitor to choose.
+
+### The lockup
+
+`components/Logo.astro` draws `d` + the bag mark + `kafi`. The mark stands in
+for the "u", so it is baseline-aligned rather than centred, and sized in `em`
+(0.52) so one `size` prop scales the whole thing. It is inline SVG taking
+`currentColor`, which is why the same component serves the terracotta nav, the
+white footer on black, and the inverted plugins section.
+
+### The social card
+
+`public/og.png` is generated, not hand-made:
+
+```bash
+npm run og
 ```
+
+That unwraps the two woff2 faces to ttf (Pillow's FreeType cannot read woff2)
+and renders the card. Needs Python with Pillow. Committed as a script because
+the alternative is a 1200×630 PNG nobody can ever regenerate.
+
+## Claims
+
+Everything the page asserts about Dukafi is checkable against the
+implementation in `../mainApp/`, and the markup in the "view-source" section is
+a real baked product page, pretty-printed — the file on disk is minified. The
+`Status.astro` section draws the line between what works and what does not,
+and is the first thing to update when that line moves.

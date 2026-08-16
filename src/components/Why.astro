@@ -1,0 +1,73 @@
+---
+import Section from './Section.astro'
+
+const options = [
+  {
+    name: 'Hosted platforms',
+    sub: 'Shopify and friends',
+    cost: 'You rent, forever.',
+    detail:
+      'Fast to start, then transaction fees, an app-store tax on every add-on, themes you do not control, and a store you can never take with you.',
+  },
+  {
+    name: 'WooCommerce stacks',
+    sub: 'plugin-fed frameworks',
+    cost: 'You own a maintenance job.',
+    detail:
+      'Technically yours, practically a framework held together by a dozen plugins — each one a bill, an update, and a security advisory.',
+  },
+  {
+    name: 'Headless commerce',
+    sub: 'assemble it yourself',
+    cost: 'You own an integration project.',
+    detail:
+      'Maximum ownership, maximum assembly: a CMS, a storefront framework, a cart API, a host, and a developer on retainer to keep the seams closed.',
+  },
+]
+---
+
+<Section
+  id="why"
+  eyebrow="The problem"
+  title="Opening a store means choosing your dependency."
+  lede="The person with forty products and good taste is served worst by all three."
+>
+  <div class="mt-16 grid gap-px border border-rule bg-rule md:grid-cols-3">
+    {
+      options.map((option) => (
+        <article class="bg-background p-8">
+          <h3 class="text-xl font-bold">{option.name}</h3>
+          <p class="mt-1 font-mono text-[11px] tracking-wide text-muted-foreground">
+            {option.sub}
+          </p>
+          <p class="mt-6 font-heading text-lg font-bold text-brand-ink text-balance">
+            {option.cost}
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+            {option.detail}
+          </p>
+        </article>
+      ))
+    }
+  </div>
+
+  <!--
+    The thesis, given its own block rather than a fourth column: it is not a
+    fourth option in the same comparison, it is the claim that the comparison
+    has a false premise.
+  -->
+  <div class="mt-10 border-l-2 border-brand pl-6 md:pl-8">
+    <p class="max-w-3xl font-heading text-2xl leading-snug font-bold text-balance md:text-3xl">
+      A single self-hosted server can be simpler than a hosted platform
+      <em class="text-brand-ink not-italic">and</em> more yours than any of them —
+      if it refuses to be general-purpose.
+    </p>
+    <p class="mt-5 max-w-2xl leading-relaxed text-muted-foreground">
+      So Dukafi is commerce-only, deliberately. Fixed, opinionated tables —
+      products, variants, collections, orders, discounts — instead of a universal
+      content model. The schema is the domain. That deletes the hardest part of
+      what a generic CMS has to build, and lets every screen be exactly right for
+      selling.
+    </p>
+  </div>
+</Section>

@@ -1,17 +1,28 @@
 ---
-import Layout from "@/layouts/main.astro"
-import { Button } from "@/components/ui/button"
+import Layout from '@/layouts/main.astro'
+import Nav from '@/components/Nav.astro'
+import Hero from '@/components/Hero.astro'
+import Why from '@/components/Why.astro'
+import HowItWorks from '@/components/HowItWorks.astro'
+import Output from '@/components/Output.astro'
+import Capabilities from '@/components/Capabilities.astro'
+import Plugins from '@/components/Plugins.astro'
+import Deploy from '@/components/Deploy.astro'
+import Status from '@/components/Status.astro'
+import Footer from '@/components/Footer.astro'
 ---
 
 <Layout>
-  <div class="flex min-h-svh p-6">
-    <div class="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-      <div>
-        <h1 class="font-medium">Project ready!</h1>
-        <p>You may now add components and start building.</p>
-        <p>We've already added the button component for you.</p>
-        <Button client:load className="mt-2">Button</Button>
-      </div>
-    </div>
-  </div>
+  <Nav />
+  <main>
+    <Hero />
+    <Why />
+    <HowItWorks />
+    <Output />
+    <Capabilities />
+    <Plugins />
+    <Deploy />
+    <Status />
+  </main>
+  <Footer />
 </Layout>

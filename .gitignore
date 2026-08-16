@@ -20,3 +20,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Unwrapped ttf copies of the fontsource faces, used only by `npm run og`.
+# The site itself loads the woff2 in node_modules; these are a scratch step.
+.tmp-fonts/
