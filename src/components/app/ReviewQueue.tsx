@@ -170,12 +170,18 @@ function ReviewRow({ plugin, onDone }: { plugin: Plugin; onDone: () => void }) {
             <dd className="font-mono break-all">{plugin.publishedBy ?? '—'}</dd>
 
             <dt className="font-mono uppercase tracking-[0.12em] text-muted-foreground">
-              Manifest
+              Source
             </dt>
             <dd className="font-mono break-all">
-              <a href={plugin.manifestUrl} className="underline underline-offset-4" rel="noreferrer nofollow" target="_blank">
-                {plugin.manifestUrl}
-              </a>
+              {plugin.hosted ? (
+                'Hosted on this registry'
+              ) : plugin.manifestUrl ? (
+                <a href={plugin.manifestUrl} className="underline underline-offset-4" rel="noreferrer nofollow" target="_blank">
+                  {plugin.manifestUrl}
+                </a>
+              ) : (
+                '—'
+              )}
             </dd>
 
             <dt className="font-mono uppercase tracking-[0.12em] text-muted-foreground">
@@ -208,9 +214,11 @@ function ReviewRow({ plugin, onDone }: { plugin: Plugin; onDone: () => void }) {
         </div>
 
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="outline" pending={busy} onClick={() => void act('refresh')}>
-            Re-read
-          </Button>
+          {!plugin.hosted && (
+            <Button variant="outline" pending={busy} onClick={() => void act('refresh')}>
+              Re-read
+            </Button>
+          )}
           {plugin.status !== 'approved' && (
             <Button pending={busy} onClick={() => void act('approve')}>
               Approve

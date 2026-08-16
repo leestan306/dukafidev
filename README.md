@@ -8,9 +8,9 @@ claim they make about the product, so it would be a poor look otherwise.
 |---|---|
 | `/` | the landing page |
 | `/plugins` | the public catalogue, searchable |
-| `/plugins/publishing` | the manifest format, for authors |
+| `/plugins/publishing` | how to package and submit |
 | `/account/signup`, `/account/login` | accounts |
-| `/account` | publish a manifest URL, then watch what happened to it |
+| `/account` | describe the plugin, attach the archive, then watch what happened to it |
 | `/account/review` | the approval queue — visible only to the admin account |
 
 Everything under `/account` and `/plugins` is a React island talking to the Go

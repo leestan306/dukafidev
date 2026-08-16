@@ -3,6 +3,10 @@ import AppLayout from '@/layouts/app.astro'
 import { Dashboard } from '@/components/app/Dashboard'
 ---
 
-<AppLayout title="Your plugins" eyebrow="Account">
+<AppLayout
+  title="Your plugins"
+  eyebrow="Account"
+  lede="Describe the plugin, attach the archive. We host the public files and list them once they have been reviewed."
+>
   <Dashboard client:load />
 </AppLayout>

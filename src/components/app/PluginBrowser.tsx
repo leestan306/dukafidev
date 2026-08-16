@@ -11,6 +11,7 @@ export function PluginBrowser() {
   const [category, setCategory] = useState<Category | ''>('')
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [plugins, setPlugins] = useState<Plugin[]>([])
+  const [selected, setSelected] = useState<Plugin | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<unknown>(null)
 
@@ -32,8 +33,6 @@ export function PluginBrowser() {
   }, [])
 
   useEffect(() => {
-    // Debounced, because this fires on every keystroke and each one is a
-    // database query on someone else's server.
     const timer = setTimeout(() => void search(query, category), 250)
     return () => clearTimeout(timer)
   }, [query, category, search])
@@ -79,11 +78,13 @@ export function PluginBrowser() {
         ) : (
           <div className="grid gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3">
             {plugins.map((plugin) => (
-              <PluginCard key={plugin.id} plugin={plugin} />
+              <PluginCard key={plugin.id} plugin={plugin} onOpen={() => setSelected(plugin)} />
             ))}
           </div>
         )}
       </div>
+
+      {selected && <PluginDetails plugin={selected} onClose={() => setSelected(null)} />}
     </div>
   )
 }
@@ -111,26 +112,49 @@ function CategoryChip({
   )
 }
 
-function PluginCard({ plugin }: { plugin: Plugin }) {
+function PluginLogo({ src, name, size = 'md' }: { src?: string; name: string; size?: 'sm' | 'md' }) {
+  const box = size === 'sm' ? 'size-10' : 'size-12'
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        className={`${box} shrink-0 rounded-md border border-rule object-cover`}
+      />
+    )
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={`${box} inline-flex shrink-0 items-center justify-center rounded-md border border-rule bg-muted font-heading text-lg font-bold text-muted-foreground`}
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  )
+}
+
+function PluginCard({ plugin, onOpen }: { plugin: Plugin; onOpen: () => void }) {
   return (
     <article className="flex flex-col bg-background p-6">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-heading text-lg font-bold">{plugin.name}</h3>
-        <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-          {plugin.version}
-        </span>
+      <div className="flex items-start gap-3">
+        <PluginLogo src={plugin.logo} name={plugin.name} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-heading text-lg font-bold">{plugin.name}</h3>
+            <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+              {plugin.version}
+            </span>
+          </div>
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+            {plugin.description}
+          </p>
+        </div>
       </div>
-
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-        {plugin.description}
-      </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
           {plugin.category}
         </span>
-        {/* What a merchant needs to know before pressing install: a licensed
-            plugin needs a key from the vendor, a free one does not. */}
         {plugin.licensed ? (
           <span className="rounded-full border border-brand/40 bg-accent px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-accent-foreground">
             {plugin.pricing?.price ?? 'licensed'}
@@ -144,17 +168,94 @@ function PluginCard({ plugin }: { plugin: Plugin }) {
 
       <div className="mt-4 flex items-center justify-between border-t border-rule pt-4 text-xs text-muted-foreground">
         <span className="truncate">{plugin.author}</span>
-        {plugin.homepage && (
-          <a
-            href={plugin.homepage}
-            rel="noreferrer nofollow"
-            target="_blank"
-            className="shrink-0 text-brand-ink underline underline-offset-4"
-          >
-            Details
-          </a>
-        )}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="shrink-0 text-brand-ink underline underline-offset-4"
+        >
+          Details
+        </button>
       </div>
     </article>
+  )
+}
+
+function PluginDetails({ plugin, onClose }: { plugin: Plugin; onClose: () => void }) {
+  const shots = plugin.images?.filter(Boolean) ?? []
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
+      onClick={onClose}
+      role="presentation"
+    >
+      <article
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="plugin-detail-title"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-rule bg-background p-6 shadow-xl sm:p-8"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start gap-4">
+          <PluginLogo src={plugin.logo} name={plugin.name} />
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink">
+              {plugin.category}
+              {plugin.licensed ? ' · licensed' : ' · free'}
+            </p>
+            <h2 id="plugin-detail-title" className="mt-1 font-heading text-2xl font-bold">
+              {plugin.name}
+            </h2>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
+              {plugin.id} · {plugin.version}
+              {plugin.author ? ` · ${plugin.author}` : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="shrink-0 rounded-md border border-border px-3 py-1.5 text-sm"
+          >
+            Close
+          </button>
+        </div>
+
+        <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{plugin.description}</p>
+
+        {shots.length > 0 && (
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {shots.map((src) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className="w-full rounded-md border border-rule object-cover"
+              />
+            ))}
+          </div>
+        )}
+
+        {plugin.homepage && (
+          <p className="mt-6 text-sm">
+            <a
+              href={plugin.homepage}
+              rel="noreferrer nofollow"
+              target="_blank"
+              className="text-brand-ink underline underline-offset-4"
+            >
+              Homepage
+            </a>
+          </p>
+        )}
+      </article>
+    </div>
   )
 }

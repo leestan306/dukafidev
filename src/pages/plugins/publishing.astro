@@ -2,25 +2,6 @@
 import { Code } from 'astro:components'
 import AppLayout from '@/layouts/app.astro'
 
-const manifest = `{
-  "id": "hampay",
-  "name": "HamPay",
-  "description": "Card and mobile-money checkout for East African stores.",
-  "version": "1.0.0",
-  "author": "Ham Ltd",
-  "homepage": "https://hampay.example/dukafi",
-  "category": "payments",
-  "license": "MIT",
-  "images": ["https://hampay.example/shot-1.png"],
-  "minDukafiVersion": "0.2.0",
-  "pricing": { "model": "free" },
-  "distribution": {
-    "type": "public",
-    "downloadUrl": "https://hampay.example/hampay-1.0.0.tar.gz",
-    "sha256": "…64 hex characters…"
-  }
-}`
-
 const licensed = `{
   "id": "hampay-pro",
   "name": "HamPay Pro",
@@ -37,21 +18,12 @@ const licensed = `{
     "checkUrl":   "https://hampay.example/api/verify"
   }
 }`
-
-const fields = [
-  ['id', 'What a store installs by. Permanent — a manifest whose id changes is a different plugin, and a refresh that sees one is refused rather than silently swapping what every store already has.'],
-  ['version', 'Ship a new one to your own host and the catalogue follows. No resubmission, no re-approval.'],
-  ['category', 'One of: payments, shipping, marketing, analytics, content, media, integrations, other. A fixed list, because a browsable catalogue where everyone invents their own category is not browsable.'],
-  ['images', 'Absolute https URLs. We link them; we do not copy them.'],
-  ['pricing', 'Omit it and the plugin is free.'],
-  ['distribution', 'Omit the type with a downloadUrl present and it is public.'],
-]
 ---
 
 <AppLayout
   eyebrow="For authors"
   title="Publishing a plugin"
-  lede="You host the files. We host a pointer to them, and a page merchants can find it on."
+  lede="Sign in, describe the plugin, attach the gzip. We store the public archive, check its sha256, and serve it to stores."
 >
   <div class="space-y-14">
     <section>
@@ -59,9 +31,9 @@ const fields = [
       <ol class="mt-6 grid gap-px border border-rule bg-rule sm:grid-cols-3">
         {
           [
-            ['01', 'Serve a manifest', 'A JSON file at a URL you control, describing your plugin and where its archive lives.'],
-            ['02', 'Submit the URL', 'Create an account and paste the URL. We fetch it, validate it, and queue it.'],
-            ['03', 'Ship whenever', 'Once approved, new versions are picked up from your host on their own.'],
+            ['01', 'Package it', 'Export a .tar.gz from a Dukafi store that already has the plugin installed. That file is what merchants will install.'],
+            ['02', 'Publish from your account', 'Create an account, fill in the listing, and attach the gzip. We store it and queue it for review. You do not need your own host.'],
+            ['03', 'Ship a new version', 'Use Update on the listing. Same id; attach a new archive only if the files changed. An approved plugin stays approved — we do not re-litigate every release.'],
           ].map(([step, name, body]) => (
             <li class="bg-background p-6">
               <span class="font-mono text-[11px] tracking-[0.18em] text-brand-ink">{step}</span>
@@ -74,53 +46,33 @@ const fields = [
     </section>
 
     <section>
-      <h2 class="font-heading text-2xl font-bold">The manifest</h2>
+      <h2 class="font-heading text-2xl font-bold">The archive</h2>
       <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-        Everything the catalogue shows comes from here, so editing this file is
-        how a listing is updated.
+        A gzipped tarball, at most 5&nbsp;MB. In a Dukafi admin: Plugins →
+        Export. We check the gzip magic, hash the bytes, and keep a copy.
+        Stores then download from this registry and hash them again. You never
+        paste a sha256.
       </p>
-      <div class="mt-6 overflow-hidden rounded-xl border border-rule bg-[#0d1117]">
-        <div class="border-b border-white/10 px-4 py-3 font-mono text-[11px] text-white/40">
-          https://hampay.example/dukafi/plugin.json
-        </div>
-        <div class="overflow-x-auto p-5 text-[13px] leading-relaxed [&_pre]:!bg-transparent">
-          <Code lang="json" theme="github-dark" code={manifest} />
-        </div>
-      </div>
-
-      <dl class="mt-8 grid gap-px border border-rule bg-rule">
-        {
-          fields.map(([name, body]) => (
-            <div class="grid gap-2 bg-background p-6 sm:grid-cols-[160px_1fr] sm:gap-6">
-              <dt class="font-mono text-sm text-brand-ink">{name}</dt>
-              <dd class="text-sm leading-relaxed text-muted-foreground">{body}</dd>
-            </div>
-          ))
-        }
-      </dl>
-
-      <div class="mt-8 rounded-lg border border-brand/30 bg-accent p-6">
-        <h3 class="font-heading font-bold text-accent-foreground">sha256 is required</h3>
-        <p class="mt-2 text-sm leading-relaxed text-accent-foreground/90">
-          For a public download, no exceptions. Without it a store installing
-          your archive is trusting your host completely, and cannot tell your
-          file from one substituted after the fact.
-        </p>
-      </div>
+      <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+        The id, name, description, version and category on the listing are what
+        the catalogue shows. Changing them later is another submit with the same
+        id. A logo and screenshots are optional — upload them on the same form.
+      </p>
     </section>
 
     <section>
       <h2 class="font-heading text-2xl font-bold">Paid and private plugins</h2>
       <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-        A licensed listing carries <strong class="text-foreground">no download URL at all</strong> —
-        only your redemption endpoint. The store posts the customer's key to
-        you; you hand back a short-lived link and its checksum. We never see the
-        key, never proxy the file, and never sit between you and your customer.
-        Entitlement, seats, refunds and expiry stay yours.
+        A licensed listing carries <strong class="text-foreground">no archive at all</strong> —
+        only your redemption endpoint. Tick “Licensed” on the form and give us
+        that URL. The store posts the customer's key to you; you hand back a
+        short-lived link and its checksum. We never see the key, never proxy the
+        file, and never sit between you and your customer. Entitlement, seats,
+        refunds and expiry stay yours.
       </p>
       <div class="mt-6 overflow-hidden rounded-xl border border-rule bg-[#0d1117]">
         <div class="border-b border-white/10 px-4 py-3 font-mono text-[11px] text-white/40">
-          a licensed listing
+          what a licensed listing stores
         </div>
         <div class="overflow-x-auto p-5 text-[13px] leading-relaxed [&_pre]:!bg-transparent">
           <Code lang="json" theme="github-dark" code={licensed} />
@@ -137,10 +89,10 @@ const fields = [
       <ul class="mt-6 space-y-3">
         {
           [
-            'A manifest that cannot be fetched over https, or that points at a private address.',
-            'A public download with no sha256.',
+            'A public plugin with no archive, a file that is not gzip, or an archive larger than 5 MB.',
             'An id already listed by another account.',
             'A category outside the fixed list.',
+            'A licensed listing with nowhere for a store to redeem a key.',
           ].map((item) => (
             <li class="flex gap-3 text-sm leading-relaxed">
               <span aria-hidden="true" class="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
@@ -151,8 +103,8 @@ const fields = [
       </ul>
       <p class="mt-6 text-sm leading-relaxed text-muted-foreground">
         Turning something down always comes with a reason, and it appears on
-        your dashboard. Fix the manifest on your own host, press re-read, and it
-        goes back in the queue.
+        your dashboard. Fix it, submit the same id again, and it goes back in
+        the queue.
       </p>
     </section>
 

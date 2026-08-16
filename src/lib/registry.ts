@@ -63,6 +63,7 @@ export interface Plugin {
   author: string
   category: Category
   images: string[]
+  logo?: string
   homepage?: string
   license?: string
   minDukafiVersion?: string
@@ -78,6 +79,7 @@ export interface Plugin {
   updatedAt: string
 
   // Present only on the owner's own view and in the review queue.
+  hosted?: boolean
   status?: Status
   manifestUrl?: string
   submittedAt?: string
@@ -119,15 +121,15 @@ export function describeWait(seconds: number): string {
   return hours === 1 ? 'an hour' : `${hours} hours`
 }
 
-// `body` is Omit-ed and re-declared rather than intersected: an intersection
-// keeps RequestInit's own BodyInit type, so a plain object — which is the only
-// kind this function ever takes, since it does the JSON encoding — fails to
-// satisfy it at every call site.
+// JSON objects are encoded here; FormData is sent as-is so the browser can
+// set the multipart boundary. `body` is Omit-ed and re-declared rather than
+// intersected so a plain object still type-checks.
 async function request<T>(
   path: string,
   init: Omit<RequestInit, 'body'> & { body?: unknown } = {},
 ): Promise<T> {
   const { body, ...rest } = init
+  const json = body !== undefined && !(body instanceof FormData)
   let response: Response
   try {
     const token = readSession()
@@ -135,11 +137,11 @@ async function request<T>(
       ...rest,
       credentials: 'include',
       headers: {
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(json ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...((rest.headers as Record<string, string> | undefined) ?? {}),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: json ? JSON.stringify(body) : (body as BodyInit | undefined),
     })
   } catch {
     // fetch only rejects for network-level failures — DNS, TLS, CORS, offline.
@@ -209,6 +211,9 @@ export const mine = {
 
   publish: (manifestUrl: string, note?: string) =>
     request<{ plugin: Plugin }>('/v1/me/plugins', { method: 'POST', body: { manifestUrl, note: note ?? '' } }),
+
+  publishUpload: (form: FormData) =>
+    request<{ plugin: Plugin }>('/v1/me/plugins', { method: 'POST', body: form }),
 
   refresh: (id: string) =>
     request<{ plugin: Plugin }>(`/v1/me/plugins/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
