@@ -14,7 +14,8 @@ claim they make about the product, so it would be a poor look otherwise.
 | `/account/review` | the approval queue — visible only to the admin account |
 
 Everything under `/account` and `/plugins` is a React island talking to the Go
-registry at `PUBLIC_REGISTRY_URL` (`../mainApp/registry`). The session is an
+registry at `PUBLIC_REGISTRY_URL` (`../registry`,
+[github.com/dukafi/plugins](https://github.com/dukafi/plugins)). The session is an
 HttpOnly cookie set by that service; nothing here reads or stores a token,
 which is why the two must share a registrable domain — `dukafi.dev` and
 `registry.dukafi.dev`.

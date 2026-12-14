@@ -55,6 +55,19 @@ export interface Account {
   admin: boolean
 }
 
+export interface SectionBlueprint {
+  id: string
+  blueprintKey: string
+  version: string
+  sectionType: string
+  variantKey: string
+  name: string
+  status: 'source' | 'ready'
+  updatedAt: string
+  html?: string
+  css?: string
+}
+
 export interface Plugin {
   id: string
   name: string
@@ -254,4 +267,13 @@ export const review = {
 
   refresh: (id: string) =>
     request<Plugin>(`/v1/admin/plugins/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
+}
+
+// ── Internal section blueprint catalog ──────────────────────────────────────
+
+export const blueprints = {
+  list: () => request<{ blueprints: SectionBlueprint[]; total: number }>('/v1/admin/blueprints'),
+  get: (id: string) => request<{ blueprint: SectionBlueprint }>(`/v1/admin/blueprints/${encodeURIComponent(id)}`),
+  import: (form: FormData) => request<{ imported: number; version: string }>('/v1/admin/blueprints/import', { method: 'POST', body: form }),
+  enableVersion: (version: string) => request<{ ok: true; version: string; enabled: number }>(`/v1/admin/blueprints/enable?version=${encodeURIComponent(version)}`, { method: 'POST' }),
 }
