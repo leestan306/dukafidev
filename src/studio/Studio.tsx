@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 
 type Scheme = { name: string; roles: Record<string, string> }
@@ -20,14 +20,41 @@ type Proposal = {
 }
 
 const TABS = [
-  { id: 'section', label: 'Sections' },
-  { id: 'component', label: 'Components' },
-  { id: 'preset', label: 'Style presets' },
-  { id: 'site', label: 'Site templates' },
-  { id: 'page', label: 'Page templates' },
-  { id: 'proposal', label: 'Proposals' },
+  { id: 'section', label: 'Sections', path: 'sections' },
+  { id: 'component', label: 'Components', path: 'components' },
+  { id: 'preset', label: 'Style presets', path: 'presets' },
+  { id: 'site', label: 'Site templates', path: 'sites' },
+  { id: 'page', label: 'Page templates', path: 'pages' },
+  { id: 'proposal', label: 'Proposals', path: 'proposals' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
+
+/**
+ * Where the studio is, read from and written to the address bar, so every part
+ * has its own link and Back works: /studio/sections, /studio/sections/hero_banner,
+ * /studio/sites/cafe, /studio/proposals… plus ?q= for the search box.
+ */
+type Route = { tab: Tab; id: string | null; q: string }
+
+function readRoute(): Route {
+  const parts = window.location.pathname.replace(/^\/studio\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+  const tab = TABS.find((t) => t.path === parts[0])?.id ?? 'section'
+  return { tab, id: parts[1] ?? null, q: new URLSearchParams(window.location.search).get('q') ?? '' }
+}
+
+function routeHref(route: Route): string {
+  const path = TABS.find((t) => t.id === route.tab)!.path
+  const query = route.q ? `?${new URLSearchParams({ q: route.q })}` : ''
+  return `/studio/${path}${route.id ? `/${encodeURIComponent(route.id)}` : ''}${query}`
+}
+
+/** Every word typed must appear somewhere in the row's text, in any order and case. */
+function matches(q: string, ...texts: (string | null | undefined)[]): boolean {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return true
+  const text = texts.filter(Boolean).join(' ').toLowerCase()
+  return words.every((word) => text.includes(word))
+}
 
 const PAGE_SIZE = 10
 
@@ -553,25 +580,43 @@ function Proposals({ onShow, onApproved }: { onShow: (shown: Shown) => void; onA
 export default function Studio() {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState<Tab>('section')
-  const [specId, setSpecId] = useState<string | null>(null)
+  const [route, setRoute] = useState<Route>(readRoute)
+  const { tab, q } = route
   const [preset, setPreset] = useState('atelier')
   const [shown, setShown] = useState<Shown | null>(null)
   const [from, setFrom] = useState<Variant | null>(null)
   const [notice, setNotice] = useState('')
   const [editing, setEditing] = useState(false)
   const [creating, setCreating] = useState<Spec['kind'] | null>(null)
-  const [viewing, setViewing] = useState<Site | null>(null)
+
+  useEffect(() => {
+    const onPop = () => setRoute(readRoute())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  /** Go somewhere: a new history entry, or with replace (typing in the search box) the same one. */
+  function go(next: Partial<Route>, replace = false) {
+    const target = { ...route, ...next }
+    const href = routeHref(target)
+    if (href !== window.location.pathname + window.location.search) {
+      window.history[replace ? 'replaceState' : 'pushState'](null, '', href)
+    }
+    setRoute(target)
+  }
+  const setSpecId = (id: string | null) => go({ id })
 
   useEffect(() => {
     fetch('/studio-api/catalog')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setCatalog, () => setError('The studio server is not answering. Run "bun run studio" in mainApp/design-system, then reload.'))
+      .then(setCatalog, () => setError('The studio server is not answering. Run "bun run studio" in dukafi-design, then reload.'))
   }, [])
 
   if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>
   if (!catalog) return <p className="text-sm text-muted-foreground">Loading…</p>
-  const spec = catalog.specs.find((s) => s.id === specId)
+  const spec = tab === 'section' || tab === 'component' ? catalog.specs.find((s) => s.id === route.id && s.kind === tab) : undefined
+  const viewing = tab === 'site' ? catalog.sites.find((s) => s.id === route.id) ?? null : null
+  const listing = !route.id && tab !== 'proposal'
 
   async function setStatus(variant: Variant, status: Variant['status']) {
     if (!spec) return
@@ -589,9 +634,22 @@ export default function Studio() {
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
         {TABS.map((t) => (
-          <Button key={t.id} variant={tab === t.id ? 'default' : 'outline'} aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setSpecId(null) }}>{t.label}</Button>
+          <Button key={t.id} variant={tab === t.id ? 'default' : 'outline'} aria-pressed={tab === t.id}
+            nativeButton={false} render={<a href={routeHref({ tab: t.id, id: null, q: '' })} />}
+            onClick={(e: MouseEvent) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ tab: t.id, id: null, q: '' }) }}>{t.label}</Button>
         ))}
       </div>
+
+      {listing && (
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => go({ q: e.target.value }, true)}
+          placeholder={`Search ${TABS.find((t) => t.id === tab)!.label.toLowerCase()}: name, id, job, variant…`}
+          aria-label="Search"
+          className="mb-4 w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+        />
+      )}
 
       {(tab === 'section' || tab === 'component') && !spec && (
         <div className="mb-3 flex justify-end">
@@ -600,8 +658,9 @@ export default function Studio() {
       )}
       {(tab === 'section' || tab === 'component') && !spec && (
         <Table
-          key={tab}
-          rows={catalog.specs.filter((s) => s.kind === tab)}
+          key={`${tab}:${q}`}
+          rows={catalog.specs.filter((s) => s.kind === tab && matches(q, s.id, s.label, s.job.join(' '), s.usedBy.join(' '),
+            ...s.variants.flatMap((v) => [v.key, v.label, v.note])))}
           onOpen={(s) => setSpecId(s.id)}
           columns={[
             ['Name', (s) => s.label],
@@ -650,7 +709,9 @@ export default function Studio() {
 
       {tab === 'preset' && (
         <Table
-          rows={catalog.presets}
+          key={`preset:${q}`}
+          rows={catalog.presets.filter((p) => matches(q, p.id, p.name, p.summary, p.bestFor, p.fonts.join(' '),
+            p.description?.entails, p.description?.idealFor.join(' '), p.description?.tags.join(' '), p.description?.mood.join(' ')))}
           onOpen={(p) => {
             setPreset(p.id)
             setShown({
@@ -679,8 +740,10 @@ export default function Studio() {
 
       {tab === 'site' && (
         <Table
-          rows={catalog.sites ?? []}
-          onOpen={setViewing}
+          key={`site:${q}`}
+          rows={(catalog.sites ?? []).filter((s) => matches(q, s.id, s.label, s.business, s.summary, s.idealFor.join(' '),
+            ...s.pages.map((page) => page.title)))}
+          onOpen={(s) => go({ id: s.id })}
           columns={[
             ['Template', (s) => s.label],
             ['For', (s) => s.idealFor.slice(0, 3).join(', ')],
@@ -696,7 +759,8 @@ export default function Studio() {
 
       {tab === 'page' && (
         <Table
-          rows={catalog.pages}
+          key={`page:${q}`}
+          rows={catalog.pages.filter((p) => matches(q, p.id, p.label))}
           onOpen={(p) => setShown({ title: p.label, query: { page: p.id } })}
           columns={[['Page', (p) => p.label], ['Sections', (p) => p.sections]]}
         />
@@ -713,7 +777,7 @@ export default function Studio() {
       <NewSpec kind={creating} specs={catalog.specs} onClose={() => setCreating(null)}
         onCreated={(id, next) => { setCatalog(next); setCreating(null); setSpecId(id); setNotice('Created as a copy. Every variant is a draft.') }} />
       <Preview shown={shown} presets={catalog.presets} preset={preset} setPreset={setPreset} onClose={() => setShown(null)} />
-      <SiteView site={viewing} presets={catalog.presets} onClose={() => setViewing(null)} />
+      <SiteView site={viewing} presets={catalog.presets} onClose={() => go({ id: null })} />
     </>
   )
 }

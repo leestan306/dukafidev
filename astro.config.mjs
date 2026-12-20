@@ -12,7 +12,9 @@ const studio = {
   name: "dukafi-studio",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
-      if (command === "dev") injectRoute({ pattern: "/studio", entrypoint: "./src/studio/page.astro" })
+      // One page for every studio address (/studio/sections/hero_banner…);
+      // the app reads the path itself.
+      if (command === "dev") injectRoute({ pattern: "/studio/[...path]", entrypoint: "./src/studio/page.astro", prerender: false })
     },
   },
 }
