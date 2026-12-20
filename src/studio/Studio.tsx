@@ -604,7 +604,7 @@ export default function Studio() {
     }
     setRoute(target)
   }
-  const setSpecId = (id: string | null) => go({ id })
+  const setSpecId = (id: string | null) => go({ id, q: '' })
 
   useEffect(() => {
     fetch('/studio-api/catalog')
@@ -626,6 +626,18 @@ export default function Studio() {
     } catch (failure) { setNotice((failure as Error).message) }
   }
 
+  const searchBox = (
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => go({ q: e.target.value }, true)}
+          placeholder={spec ? `Search ${spec.label} variants: name, key, status, note, options…`
+            : `Search ${TABS.find((t) => t.id === tab)!.label.toLowerCase()}: name, id, job, variant…`}
+          aria-label="Search"
+          className="mb-4 w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+        />
+  )
+
   return (
     <>
       <p className="mb-4 text-xs text-muted-foreground">
@@ -640,16 +652,7 @@ export default function Studio() {
         ))}
       </div>
 
-      {listing && (
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => go({ q: e.target.value }, true)}
-          placeholder={`Search ${TABS.find((t) => t.id === tab)!.label.toLowerCase()}: name, id, job, variant…`}
-          aria-label="Search"
-          className="mb-4 w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-        />
-      )}
+      {listing && searchBox}
 
       {(tab === 'section' || tab === 'component') && !spec && (
         <div className="mb-3 flex justify-end">
@@ -680,9 +683,11 @@ export default function Studio() {
             <Button variant="outline" size="sm" className="ml-4" onClick={() => setEditing(true)}>Edit template and options</Button>
           </p>
           {notice && <p role="status" className="mb-3 rounded-md border border-border bg-muted px-3 py-2 text-sm">{notice}</p>}
+          {searchBox}
           <Table
-            key={spec.id}
-            rows={spec.variants}
+            key={`${spec.id}:${q}`}
+            rows={spec.variants.filter((v) => matches(q, v.key, v.label, v.status, v.note, v.lineage.join(' '),
+              ...Object.entries(v.options).map(([k, value]) => `${k} ${value}`)))}
             onOpen={(v) => setShown({
               title: `${spec.label} · ${v.label}`,
               query: { spec: spec.id, variant: v.key },
