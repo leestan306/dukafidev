@@ -5,7 +5,7 @@ import { defineConfig } from "astro/config"
 import react from "@astrojs/react"
 
 // The design studio works on local files through the design-system's own server
-// (`bun run studio` in ../mainApp/design-system). It is added in `astro dev`
+// (`bun run studio` in ../dukafi-design). It is added in `astro dev`
 // only, so it is never part of the published site.
 /** @type {import("astro").AstroIntegration} */
 const studio = {
