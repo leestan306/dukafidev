@@ -55,18 +55,6 @@ export interface Account {
   admin: boolean
 }
 
-export interface SectionBlueprint {
-  id: string
-  blueprintKey: string
-  version: string
-  sectionType: string
-  variantKey: string
-  name: string
-  status: 'source' | 'ready'
-  updatedAt: string
-  html?: string
-  css?: string
-}
 
 export interface Plugin {
   id: string
@@ -248,32 +236,4 @@ export const catalogue = {
   },
 
   categories: () => request<{ categories: { id: Category; count: number }[] }>('/v1/categories'),
-}
-
-// ── Review (the admin account only) ──────────────────────────────────────────
-
-export const review = {
-  queue: (status?: Status) =>
-    request<{ plugins: Plugin[]; total: number }>(`/v1/admin/plugins${status ? `?status=${status}` : ''}`),
-
-  approve: (id: string) =>
-    request<Plugin>(`/v1/admin/plugins/${encodeURIComponent(id)}/approve`, { method: 'POST' }),
-
-  reject: (id: string, reason: string) =>
-    request<Plugin>(`/v1/admin/plugins/${encodeURIComponent(id)}/reject`, { method: 'POST', body: { reason } }),
-
-  unlist: (id: string, reason: string) =>
-    request<Plugin>(`/v1/admin/plugins/${encodeURIComponent(id)}/unlist`, { method: 'POST', body: { reason } }),
-
-  refresh: (id: string) =>
-    request<Plugin>(`/v1/admin/plugins/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
-}
-
-// ── Internal section blueprint catalog ──────────────────────────────────────
-
-export const blueprints = {
-  list: () => request<{ blueprints: SectionBlueprint[]; total: number }>('/v1/admin/blueprints'),
-  get: (id: string) => request<{ blueprint: SectionBlueprint }>(`/v1/admin/blueprints/${encodeURIComponent(id)}`),
-  import: (form: FormData) => request<{ imported: number; version: string }>('/v1/admin/blueprints/import', { method: 'POST', body: form }),
-  enableVersion: (version: string) => request<{ ok: true; version: string; enabled: number }>(`/v1/admin/blueprints/enable?version=${encodeURIComponent(version)}`, { method: 'POST' }),
 }
