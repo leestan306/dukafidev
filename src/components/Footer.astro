@@ -1,30 +1,31 @@
 ---
 import Logo from './Logo.astro'
+import { SIGN_IN, SIGN_UP } from '@/lib/dashboard'
 
 const columns = [
   {
     heading: 'Product',
     links: [
-      ['How it works', '#how'],
-      ['The output', '#output'],
-      ['What is inside', '#inside'],
-      ['Where it is', '#status'],
+      ['Templates', '/#templates'],
+      ['How it works', '/#how'],
+      ['Features', '/#features'],
+      ['Pricing', '/#pricing'],
+      ['FAQ', '/#faq'],
     ],
   },
   {
-    heading: 'Build on it',
+    heading: 'Your shop',
+    links: [
+      ['Start free', SIGN_UP],
+      ['Sign in', SIGN_IN],
+    ],
+  },
+  {
+    heading: 'Developers',
     links: [
       ['Browse plugins', '/plugins'],
       ['Publish a plugin', '/plugins/publishing'],
-      ['Your account', '/account'],
-      ['Deploy Dukafi', '/#deploy'],
-    ],
-  },
-  {
-    heading: 'Source',
-    links: [
-      ['GitHub', 'https://github.com/dukafi/core'],
-      ['Container image', 'https://github.com/orgs/dukafi/packages'],
+      ['Your developer account', '/account'],
     ],
   },
 ]
@@ -39,13 +40,13 @@ const year = new Date().getFullYear()
       <div>
         <Logo size={30} />
         <p class="mt-5 max-w-xs leading-relaxed text-muted-foreground">
-          Own your store. One click to live.
+          Your shop online, built with you by AI.
         </p>
         <a
-          href="#deploy"
+          href={SIGN_UP}
           class="mt-7 inline-block rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
-          Self-host it
+          Start free
         </a>
       </div>
 

@@ -1,0 +1,28 @@
+---
+import Section from './Section.astro'
+
+const groups = [
+  ['Payments', ['M-Pesa (Daraja)', 'PayHero', 'Palpluss', 'Paystack', 'Stripe']],
+  ['SMS', ['Africa’s Talking', 'Twilio']],
+  ['Email', ['Resend', 'SendGrid']],
+] as const
+---
+
+<Section
+  id="payments"
+  invert
+  eyebrow="Get paid"
+  title="Take money the way Kenya pays."
+  lede="Customers pay by M-Pesa or card at checkout. Connect the provider you already use with its keys, and the money goes straight to you."
+>
+  <dl class="mt-14 grid gap-10 md:grid-cols-3">
+    {groups.map(([label, names]) => (
+      <div>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{label}</dt>
+        <dd class="mt-4 flex flex-wrap gap-2">
+          {names.map((name) => <span class="rounded-full border border-rule px-3 py-1 text-sm">{name}</span>)}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</Section>

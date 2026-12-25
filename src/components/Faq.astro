@@ -1,0 +1,26 @@
+---
+import Section from './Section.astro'
+
+const questions = [
+  ['Do I need to know about websites?', 'No. Start from a template or describe your business to the AI, then change things by clicking on them. If you can use WhatsApp, you can run a Dukafi shop.'],
+  ['How do my customers pay?', 'By M-Pesa or card at checkout. Connect the provider you use (M-Pesa Daraja, PayHero, Palpluss, Paystack or Stripe) with its keys, and payments go straight to your account.'],
+  ['Can I change my template later?', 'Yes. Dukafi Kits, in your dashboard, has every template, page design and section. Install a whole template or a single page whenever you like.'],
+  ['Can I use my own domain?', 'Every shop gets yourshop.dukafi.shop. On Core and Growth you can connect your own domain, such as yourshop.co.ke.'],
+  ['What happens when I outgrow the Free plan?', 'Move to Core or Growth from your dashboard, monthly or yearly. Your shop, products and orders stay just as they are.'],
+  ['What does the AI cost?', 'Every new account gets AI credits to build its first pages. After that, credits are topped up from your dashboard.'],
+]
+---
+
+<Section id="faq" eyebrow="FAQ" title="Questions people ask before they start.">
+  <div class="mt-12 divide-y divide-rule border-y border-rule">
+    {questions.map(([question, answer]) => (
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-heading text-lg font-bold">
+          {question}
+          <span aria-hidden="true" class="text-brand-ink transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <p class="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{answer}</p>
+      </details>
+    ))}
+  </div>
+</Section>

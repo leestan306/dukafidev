@@ -1,0 +1,125 @@
+---
+import Section from './Section.astro'
+import { SIGN_UP, TEMPLATES_API } from '@/lib/dashboard'
+---
+
+<!--
+  The template gallery. Templates are live Dukafi shops, read from the app at
+  page load, so a new one shows here without rebuilding this site. Each card
+  shows the shop itself, shrunk, drawn only once it scrolls into view.
+  "Use this template" opens the app on /admin/create-shop?template=<id>: the
+  choice is kept through sign-up, the new shop is made, and Dukafi Kits then
+  offers this template to install.
+-->
+<Section
+  id="templates"
+  eyebrow="Templates"
+  title="Start from a shop that's already built."
+  lede="Every template is a real, working shop with pages, sample products and posts. Use one, then change anything: words, pictures, colours, products."
+>
+  <div data-templates data-api={TEMPLATES_API} class="mt-14">
+    <div data-state="loading" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading templates">
+      {[1, 2, 3].map(() => (
+        <div class="overflow-hidden rounded-xl border border-rule">
+          <div class="aspect-[16/10] animate-pulse bg-muted"></div>
+          <div class="space-y-3 p-5"><div class="h-4 w-2/3 animate-pulse rounded bg-muted"></div><div class="h-3 w-1/2 animate-pulse rounded bg-muted"></div></div>
+        </div>
+      ))}
+    </div>
+
+    <ul data-state="ready" hidden class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></ul>
+
+    <div data-state="empty" hidden class="rounded-xl border border-dashed border-rule p-10 text-center">
+      <p class="text-lg font-medium">Templates are on their way.</p>
+      <p class="mt-2 text-muted-foreground">Start free now: your shop comes ready to sell, and new templates appear in your dashboard under Dukafi Kits.</p>
+      <a href={SIGN_UP} class="mt-6 inline-block rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90">Start free</a>
+    </div>
+
+    <template data-card>
+      <li class="group flex flex-col overflow-hidden rounded-xl border border-rule bg-card transition-shadow hover:shadow-lg">
+        <a data-preview-link target="_blank" rel="noopener" class="relative block aspect-[16/10] overflow-hidden border-b border-rule bg-muted" tabindex="-1" aria-hidden="true">
+          <div data-frame class="absolute left-0 top-0 origin-top-left" style="width:1280px;height:800px"></div>
+        </a>
+        <div class="flex flex-1 flex-col p-5">
+          <p data-category class="font-mono text-[11px] uppercase tracking-[0.16em] text-brand-ink"></p>
+          <h3 data-name class="mt-2 font-heading text-xl font-bold"></h3>
+          <p data-summary class="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground"></p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a data-use class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">Use this template</a>
+            <a data-preview target="_blank" rel="noopener" class="rounded-md border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted">Preview ↗</a>
+          </div>
+        </div>
+      </li>
+    </template>
+  </div>
+</Section>
+
+<script>
+  type Template = { id: number; name: string; summary: string; category: string; previewUrl: string; useUrl: string }
+
+  const root = document.querySelector<HTMLElement>('[data-templates]')
+  if (root) void show(root)
+
+  async function show(root: HTMLElement) {
+    const part = (state: string) => root.querySelector<HTMLElement>(`[data-state="${state}"]`)!
+    let templates: Template[] = []
+    try {
+      const response = await fetch(root.dataset.api!, { headers: { accept: 'application/json' } })
+      if (response.ok) templates = ((await response.json()) as { templates?: Template[] }).templates ?? []
+    } catch {
+      templates = []
+    }
+    part('loading').hidden = true
+    if (templates.length === 0) { part('empty').hidden = false; return }
+
+    const list = part('ready')
+    const card = root.querySelector<HTMLTemplateElement>('template[data-card]')!
+    for (const template of templates) {
+      const item = card.content.firstElementChild!.cloneNode(true) as HTMLElement
+      item.querySelector('[data-name]')!.textContent = template.name
+      item.querySelector('[data-category]')!.textContent = template.category
+      item.querySelector('[data-summary]')!.textContent = template.summary
+      const use = item.querySelector<HTMLAnchorElement>('[data-use]')!
+      use.href = template.useUrl
+      use.setAttribute('aria-label', `Use the ${template.name} template`)
+      for (const link of item.querySelectorAll<HTMLAnchorElement>('[data-preview], [data-preview-link]')) link.href = template.previewUrl
+      item.querySelector<HTMLElement>('[data-preview]')!.setAttribute('aria-label', `Preview ${template.name} (opens in a new tab)`)
+      const frame = item.querySelector<HTMLElement>('[data-frame]')!
+      frame.dataset.src = template.previewUrl
+      frame.dataset.title = `${template.name} preview`
+      list.append(item)
+    }
+    list.hidden = false
+    drawWhenSeen(list)
+  }
+
+  /** Each preview is the live shop, drawn at desktop size and scaled to its card, only once on screen. */
+  function drawWhenSeen(list: HTMLElement) {
+    const frames = [...list.querySelectorAll<HTMLElement>('[data-frame]')]
+    const fit = (frame: HTMLElement) => {
+      const box = frame.parentElement!
+      frame.style.transform = `scale(${box.clientWidth / 1280})`
+    }
+    const resize = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target.firstElementChild as HTMLElement)))
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const frame = entry.target as HTMLElement
+        seen.unobserve(frame)
+        const iframe = document.createElement('iframe')
+        iframe.src = frame.dataset.src!
+        iframe.title = frame.dataset.title!
+        iframe.loading = 'lazy'
+        iframe.tabIndex = -1
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin')
+        iframe.style.cssText = 'width:1280px;height:800px;border:0;pointer-events:none'
+        frame.append(iframe)
+      }
+    }, { rootMargin: '200px' })
+    for (const frame of frames) {
+      fit(frame)
+      resize.observe(frame.parentElement!)
+      seen.observe(frame)
+    }
+  }
+</script>

@@ -1,0 +1,117 @@
+---
+import Section from './Section.astro'
+import { PLANS_API, SIGN_UP } from '@/lib/dashboard'
+
+/*
+ * Today's plans, written into the page so it reads right with no script.
+ * The script then reads the plans as sold now from the app (prices can be
+ * changed there without rebuilding this site) and adds the yearly switch.
+ */
+const plans = [
+  { id: 'free', name: 'Free', blurb: 'Try it out and make your first sales.', priceCents: 0, yearlyPriceCents: 0, storageBytes: 1e9, maxItems: 10, maxPages: 10, maxMembers: 2, maxForms: 1, maxTables: 2 },
+  { id: 'core', name: 'Core', blurb: 'For a shop that is selling every week.', priceCents: 499, yearlyPriceCents: 4491, storageBytes: 5e9, maxItems: 100, maxPages: 20, maxMembers: 5, maxForms: 4, maxTables: 4, featured: true },
+  { id: 'growth', name: 'Growth', blurb: 'For a bigger range and a team.', priceCents: 1999, yearlyPriceCents: 17991, storageBytes: 20e9, maxItems: 500, maxPages: 50, maxMembers: 20, maxForms: 10, maxTables: 10 },
+]
+const limits = [
+  ['maxItems', 'products'],
+  ['maxPages', 'pages'],
+  ['storageBytes', 'storage'],
+  ['maxMembers', 'admin users'],
+  ['maxForms', 'forms'],
+  ['maxTables', 'data tables'],
+] as const
+const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`
+const amount = (key: string, value: number) => (key === 'storageBytes' ? `${Math.round(value / 1e9)} GB` : String(value))
+---
+
+<Section
+  id="pricing"
+  eyebrow="Pricing"
+  title="Start free. Pay when the shop grows."
+  lede="Prices in US dollars. Change or cancel your plan any time from your dashboard."
+>
+  <div data-pricing data-api={PLANS_API} class="mt-12">
+    <div class="inline-flex rounded-lg border border-rule p-1 text-sm" role="group" aria-label="Billing period">
+      <button type="button" data-interval="monthly" aria-pressed="true" class="rounded-md px-4 py-1.5 font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground">Monthly</button>
+      <button type="button" data-interval="yearly" aria-pressed="false" class="rounded-md px-4 py-1.5 font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+        Yearly <span data-discount class="text-brand-ink aria-pressed:text-inherit">· save 25%</span>
+      </button>
+    </div>
+
+    <ul class="mt-8 grid gap-6 md:grid-cols-3">
+      {plans.map((plan) => (
+        <li data-plan={plan.id} data-month={plan.priceCents} data-year={plan.yearlyPriceCents}
+          class={`flex flex-col rounded-xl border p-7 ${plan.featured ? 'border-brand shadow-lg' : 'border-rule'}`}>
+          <div class="flex items-center gap-2">
+            <h3 class="font-heading text-2xl font-bold">{plan.name}</h3>
+            {plan.featured && <span class="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-brand-ink">Popular</span>}
+          </div>
+          <p class="mt-2 text-sm text-muted-foreground">{plan.blurb}</p>
+          <p class="mt-6">
+            <span data-price class="font-heading text-4xl font-bold">{plan.priceCents === 0 ? '$0' : money(plan.priceCents)}</span>
+            <span data-per class="text-sm text-muted-foreground">{plan.priceCents === 0 ? ' forever' : ' / month'}</span>
+          </p>
+          <ul class="mt-6 flex-1 space-y-2 text-sm">
+            <li class="flex gap-2"><span class="text-brand-ink">✓</span><span>{plan.priceCents === 0 ? 'Your shop at yourshop.dukafi.shop' : <><b class="font-semibold">Your own domain</b>, e.g. yourshop.co.ke</>}</span></li>
+            {limits.map(([key, label]) => (
+              <li class="flex gap-2"><span class="text-brand-ink">✓</span><span><b data-limit={key} class="font-semibold">{amount(key, plan[key])}</b> {label}</span></li>
+            ))}
+          </ul>
+          <a href={SIGN_UP} class={`mt-8 rounded-md px-5 py-2.5 text-center text-sm font-medium transition-opacity hover:opacity-90 ${plan.featured ? 'bg-primary text-primary-foreground' : 'border border-border'}`}>
+            {plan.priceCents === 0 ? 'Start free' : `Choose ${plan.name}`}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-6 text-sm text-muted-foreground">Every plan includes M-Pesa and card checkout, the blog, and AI credits to get you started.</p>
+  </div>
+</Section>
+
+<script>
+  type Plan = { id: string; priceCents: number; yearlyPriceCents: number; storageBytes: number; maxItems: number; maxPages: number; maxMembers: number; maxForms: number; maxTables: number }
+
+  const root = document.querySelector<HTMLElement>('[data-pricing]')
+  if (root) setUp(root)
+
+  function setUp(root: HTMLElement) {
+    let interval: 'monthly' | 'yearly' = 'monthly'
+    const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`
+
+    const paint = () => {
+      for (const card of root.querySelectorAll<HTMLElement>('[data-plan]')) {
+        const month = Number(card.dataset.month), year = Number(card.dataset.year)
+        const price = card.querySelector<HTMLElement>('[data-price]')!, per = card.querySelector<HTMLElement>('[data-per]')!
+        if (month === 0) { price.textContent = '$0'; per.textContent = ' forever'; continue }
+        price.textContent = interval === 'yearly' ? money(year) : money(month)
+        per.textContent = interval === 'yearly' ? ' / year' : ' / month'
+      }
+      for (const button of root.querySelectorAll<HTMLButtonElement>('[data-interval]')) button.setAttribute('aria-pressed', String(button.dataset.interval === interval))
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-interval]')) {
+      button.addEventListener('click', () => { interval = button.dataset.interval as typeof interval; paint() })
+    }
+
+    // The plans as sold now; the written-in ones stay if the app can't be reached.
+    fetch(root.dataset.api!, { headers: { accept: 'application/json' } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { plans?: Plan[]; yearlyDiscountPercent?: number } | null) => {
+        if (!body?.plans) return
+        for (const plan of body.plans) {
+          const card = root.querySelector<HTMLElement>(`[data-plan="${plan.id}"]`)
+          if (!card) continue
+          card.dataset.month = String(plan.priceCents)
+          card.dataset.year = String(plan.yearlyPriceCents)
+          for (const cell of card.querySelectorAll<HTMLElement>('[data-limit]')) {
+            const value = plan[cell.dataset.limit as keyof Plan] as number
+            if (typeof value === 'number') cell.textContent = cell.dataset.limit === 'storageBytes' ? `${Math.round(value / 1e9)} GB` : String(value)
+          }
+        }
+        const discount = root.querySelector<HTMLElement>('[data-discount]')
+        if (discount && typeof body.yearlyDiscountPercent === 'number') {
+          discount.textContent = body.yearlyDiscountPercent > 0 ? `· save ${body.yearlyDiscountPercent}%` : ''
+        }
+        paint()
+      })
+      .catch(() => undefined)
+  }
+</script>

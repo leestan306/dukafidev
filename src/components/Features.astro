@@ -1,0 +1,25 @@
+---
+import Section from './Section.astro'
+
+const features = [
+  ['AI that builds with you', 'Describe a page and watch it appear: a home page, a menu, a booking page. Ask for changes in plain words.'],
+  ['Products, collections, orders', 'Variants and stock, collections for your shelves, and every order with its payment and customer in one place.'],
+  ['Blog and reviews', 'Write posts that bring people in, and show what customers say about each product.'],
+  ['Forms and data tables', 'Bookings, quotes and enquiries land in your dashboard. Keep menus, rooms or price lists as tables your pages show.'],
+  ['Your own domain', 'Start on yourshop.dukafi.shop, and connect your own .co.ke or .com on a paid plan.'],
+  ['Runs on your phone', 'Install the dashboard on your phone or laptop like an app, and run the shop from wherever you are.'],
+  ['Messages that reach people', 'Order updates by SMS through Africa’s Talking or Twilio, and email through Resend or SendGrid.'],
+  ['Works with your AI tools', 'Connect Claude, Cursor or Codex to your shop and let them add products or write pages for you.'],
+]
+---
+
+<Section id="features" eyebrow="Features" title="Everything a small shop needs, in one place.">
+  <ul class="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+    {features.map(([title, body]) => (
+      <li class="border-t border-rule pt-5">
+        <h3 class="font-heading text-lg font-bold">{title}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+      </li>
+    ))}
+  </ul>
+</Section>

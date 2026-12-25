@@ -1,18 +1,24 @@
-# dukafi.dev
+# dukafi.app
 
-The Dukafi landing page **and** the public plugin registry frontend. Admin
-screens (review queue, section blueprints, the design studio) live in
-`../dukafi-admin`; site templates will be shown here. Astro, static
-output — the marketing pages ship no JavaScript at all, which is the same
-claim they make about the product, so it would be a poor look otherwise.
+The Dukafi landing page (dukafi.app) **and** the public plugin registry
+frontend. Admin screens (shops, themes, the design studio) live in
+`../dukafi-admin`. Astro, static output.
 
 | | |
 |---|---|
-| `/` | the landing page |
-| `/plugins` | the public catalogue, searchable |
+| `/` | the landing page: templates, how it works, features, payments, pricing, FAQ |
+| `/plugins` | the public plugin catalogue, searchable |
 | `/plugins/publishing` | how to package and submit |
-| `/account/signup`, `/account/login` | accounts |
+| `/account/signup`, `/account/login` | developer accounts |
 | `/account` | describe the plugin, attach the archive, then watch what happened to it |
+
+The landing page's template gallery and prices are read **live** from the app
+(`PUBLIC_DASHBOARD_URL`: `/admin/api/public/templates` and `/plans`), so a new
+template or a price change shows without rebuilding this site; the prices
+written into the page are only the fallback. "Use this template" opens
+`/admin/create-shop?template=<id>`: the choice is kept through sign-up, the
+shop is created from the default theme, and Dukafi Kits then offers the chosen
+template to install.
 
 Everything under `/account` and `/plugins` is a React island talking to the Go
 registry at `PUBLIC_REGISTRY_URL` (`../registry`,
