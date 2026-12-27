@@ -1,0 +1,86 @@
+---
+/**
+ * The hero's Dukafi mark in its full form: a basket plugged into a hub of
+ * services (card, M-Pesa, email, delivery, chat). On load the hub spins up
+ * and the services swing in one by one, then it breathes. Decorative.
+ * Same geometry as the editor's DukafiMark; colours from the theme.
+ */
+interface Props { class?: string }
+const { class: className = '' } = Astro.props
+---
+
+<svg class={`hm ${className}`} viewBox="2 50 260 140" aria-hidden="true" focusable="false">
+  <g class="hm-basket" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(-24 0) scale(.82)">
+      <path d="M58 104 L76 186 Q82 202 100 202 L140 202 Q158 202 164 186 L182 104" stroke-width="24"/>
+      <path d="M46 92 L96 92 L100 112 Q103 124 112 124 L128 124 Q137 124 140 112 L144 92 L194 92" stroke-width="20"/>
+    </g>
+    <path d="M112 131 C134 131 132 120 146 120" stroke-width="10"/>
+  </g>
+  <g class="hm-plug">
+    <path d="M164 113h10M164 127h10" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <rect x="143" y="108" width="23" height="24" rx="6" fill="currentColor"/>
+  </g>
+  <g class="hm-hub">
+    <circle class="hm-pad" cx="192" cy="120" r="70"/>
+      <g class="hm-service">
+        <circle class="hm-pad" cx="192" cy="120" r="70"/>
+        <path class="hm-spoke" d="M195.8 98.3 L197.9 86.5"/>
+        <circle class="hm-chip" cx="200.7" cy="70.8" r="16"/>
+        <svg class="hm-icon" x="191.7" y="61.8" width="18" height="18" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>
+      </g>
+      <g class="hm-service">
+        <circle class="hm-pad" cx="192" cy="120" r="70"/>
+        <path class="hm-spoke" d="M208.9 105.9 L218.0 98.1"/>
+        <circle class="hm-chip" cx="230.3" cy="87.9" r="16"/>
+        <svg class="hm-icon" x="221.3" y="78.9" width="18" height="18" viewBox="0 0 24 24"><rect x="6" y="2" width="10" height="20" rx="2.5"/><path d="M10 18h2M19 8.5a5 5 0 0 1 0 7"/></svg>
+      </g>
+      <g class="hm-service">
+        <circle class="hm-pad" cx="192" cy="120" r="70"/>
+        <path class="hm-spoke" d="M214.0 120.0 L226.0 120.0"/>
+        <circle class="hm-chip" cx="242.0" cy="120.0" r="16"/>
+        <svg class="hm-icon" x="233.0" y="111.0" width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3.5 7 12 13.5 20.5 7"/></svg>
+      </g>
+      <g class="hm-service">
+        <circle class="hm-pad" cx="192" cy="120" r="70"/>
+        <path class="hm-spoke" d="M208.9 134.1 L218.0 141.9"/>
+        <circle class="hm-chip" cx="230.3" cy="152.1" r="16"/>
+        <svg class="hm-icon" x="221.3" y="143.1" width="18" height="18" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9.5h4.5L21 13v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      </g>
+      <g class="hm-service">
+        <circle class="hm-pad" cx="192" cy="120" r="70"/>
+        <path class="hm-spoke" d="M195.8 141.7 L197.9 153.5"/>
+        <circle class="hm-chip" cx="200.7" cy="169.2" r="16"/>
+        <svg class="hm-icon" x="191.7" y="160.2" width="18" height="18" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>
+      </g>
+    <circle class="hm-ring" cx="192" cy="120" r="18"/>
+    <circle class="hm-core" cx="192" cy="120" r="6.5"/>
+  </g>
+</svg>
+
+<style>
+  .hm { color: var(--foreground); overflow: visible; }
+  .hm-pad { fill: none; stroke: none; }
+  .hm-spoke { fill: none; stroke: var(--brand-ink); stroke-width: 3; stroke-linecap: round; opacity: 0.45; }
+  .hm-chip { fill: var(--background); stroke: currentColor; stroke-width: 3; }
+  .hm-icon { color: var(--brand-ink); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hm-ring { fill: var(--background); stroke: currentColor; stroke-width: 7; }
+  .hm-core { fill: #2f7d5b; }
+  .hm-hub, .hm-service, .hm-ring, .hm-plug { transform-box: fill-box; transform-origin: center; }
+  .hm-ring { animation: hm-spin 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+  .hm-plug { animation: hm-snap 0.35s 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+  .hm-service { animation: hm-swing 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+  .hm-service:nth-of-type(1) { animation-delay: 0.8s; }
+  .hm-service:nth-of-type(2) { animation-delay: 1.2s; }
+  .hm-service:nth-of-type(3) { animation-delay: 1.6s; }
+  .hm-service:nth-of-type(4) { animation-delay: 2s; }
+  .hm-service:nth-of-type(5) { animation-delay: 2.4s; }
+  .hm-hub { animation: hm-breathe 4.5s 3.4s ease-in-out infinite; }
+  @keyframes hm-spin { from { transform: rotate(-180deg) scale(0.4); opacity: 0; } }
+  @keyframes hm-snap { from { transform: translateX(-12px); opacity: 0; } }
+  @keyframes hm-swing { from { transform: rotate(-80deg); opacity: 0; } }
+  @keyframes hm-breathe { 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hm * { animation: none !important; }
+  }
+</style>

@@ -6,7 +6,7 @@
  */
 export const DASHBOARD = (import.meta.env.PUBLIC_DASHBOARD_URL ?? 'https://dashboard.dukafi.app').replace(/\/+$/, '')
 
-export const SIGN_UP = `${DASHBOARD}/admin/signup`
-export const SIGN_IN = `${DASHBOARD}/admin/login`
-export const TEMPLATES_API = `${DASHBOARD}/admin/api/public/templates`
-export const PLANS_API = `${DASHBOARD}/admin/api/public/plans`
+export const SIGN_UP = `${DASHBOARD}/signup`
+export const SIGN_IN = `${DASHBOARD}/login`
+export const TEMPLATES_API = `${DASHBOARD}/api/public/templates`
+export const PLANS_API = `${DASHBOARD}/api/public/plans`

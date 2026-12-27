@@ -54,10 +54,7 @@ export function Button({
   return (
     <button className={`${base} ${variants[variant]}`} disabled={pending || props.disabled} {...props}>
       {pending && (
-        <span
-          aria-hidden="true"
-          className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
+        <DukafiSpinner className="size-4" />
       )}
       {children}
     </button>
@@ -132,13 +129,27 @@ export function Empty({ children }: { children: ReactNode }) {
   )
 }
 
+export function DukafiSpinner({ className = 'size-4' }: { className?: string }) {
+  // The Dukafi hub: a ring with three service dots turning round it.
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 text-current ${className}`}>
+      <circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" strokeWidth="2.6" />
+      <g
+        className="animate-spin motion-reduce:animate-none"
+        style={{ transformBox: 'view-box', transformOrigin: '12px 12px', animationDuration: '1s', fill: 'var(--brand-ink, currentColor)' }}
+      >
+        <circle cx="15.2" cy="3.3" r="2.1" />
+        <circle cx="21.3" cy="12" r="2.1" />
+        <circle cx="15.2" cy="20.7" r="2.1" />
+      </g>
+    </svg>
+  )
+}
+
 export function Spinner({ label }: { label: string }) {
   return (
-    <p className="flex items-center gap-3 py-10 text-sm text-muted-foreground">
-      <span
-        aria-hidden="true"
-        className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-      />
+    <p role="status" className="flex items-center gap-3 py-10 text-sm text-muted-foreground">
+      <DukafiSpinner className="size-5" />
       {label}
     </p>
   )

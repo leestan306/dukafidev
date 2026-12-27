@@ -1,5 +1,6 @@
 ---
 import { SIGN_UP } from '@/lib/dashboard'
+import HeroMark from './HeroMark.astro'
 ---
 
 <section class="relative overflow-hidden border-b border-rule">
@@ -12,6 +13,8 @@ import { SIGN_UP } from '@/lib/dashboard'
   </div>
 
   <div class="relative mx-auto w-full max-w-6xl px-6 py-24 md:px-10 md:py-32">
+    <!-- The Dukafi mark spins up beside the headline on wide screens. -->
+    <HeroMark class="pointer-events-none absolute top-[300px] right-10 hidden w-[360px] xl:block" />
     <p class="inline-flex items-center gap-2 rounded-full border border-rule bg-background/60 px-3 py-1 font-mono text-[11px] tracking-wide text-muted-foreground">
       <span class="inline-block size-1.5 rounded-full bg-brand"></span>
       Made for businesses in Kenya · Paid with M-Pesa

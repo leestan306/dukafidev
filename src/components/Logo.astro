@@ -1,17 +1,16 @@
 ---
 /**
- * The Dukafi lockup: `d` + the bag mark + `kafi`. The mark stands in for the
- * "u", which is why it is baseline-aligned rather than centred — it has to
- * read as a letter, not as an icon parked next to a word.
+ * The Dukafi lockup: the mark (a basket plugged into a hub of services)
+ * followed by the wordmark. Generated from the same geometry as the editor's
+ * DukafiMark (mainApp/dukafi-editor/src/ui/components/DukafiMark), in its
+ * "dots" form, which is the one that reads at nav and footer sizes.
  *
- * The bag is larger than the identity sheet's 0.52em so it reads at cap
- * height, and its viewBox is cropped to the glyph's own floor so that floor
- * sits on the type baseline. Stroke is terracotta (`--brand-ink`); the
- * letters inherit, so the U is a different colour from `d`/`kafi`. Tracking
- * stays in `em` so one `size` prop scales the lockup.
+ * The mark is `--brand-ink`, so it follows the theme (clay on light, lighter
+ * clay on dark); the word inherits the text colour. One `size` prop scales
+ * the whole lockup.
  */
 interface Props {
-  /** Cap size in px — everything else is derived from it. */
+  /** Cap size in px; everything else is derived from it. */
   size?: number
   /** `mark` drops the wordmark, for tight spaces. */
   variant?: 'full' | 'mark'
@@ -21,42 +20,33 @@ interface Props {
 const { size = 26, variant = 'full', class: className = '' } = Astro.props
 ---
 
-<!--
-  role="img" + aria-label on the wrapper, so assistive tech hears "Dukafi"
-  rather than spelling out the two text fragments the mark sits between.
--->
 <span
   role="img"
   aria-label="Dukafi"
-  class={`inline-flex items-baseline font-heading font-bold leading-none select-none ${className}`}
-  style={`font-size:${size}px;letter-spacing:-0.03em`}
+  class={`inline-flex items-center font-heading font-bold leading-none select-none ${className}`}
+  style={`font-size:${size}px;letter-spacing:-0.03em;gap:0.28em`}
 >
-  {variant === 'full' && <span>d</span>}
-  <!--
-    Inline SVG, not an <img>. Stroke is `--brand-ink` (not currentColor) so
-    the U stays terracotta when the letters are ink, white, or muted.
-
-    `viewBox` is cropped to the bag's own floor — including the stroke — so
-    that edge sits on the type baseline. Stroke widths are authored against
-    240 units; cropping is how the weight stays right at small sizes.
-  -->
   <svg
-    viewBox="26 62 186 130"
-    fill="none"
-    stroke="var(--brand-ink)"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    viewBox="2 60 236 122"
     aria-hidden="true"
-    class="inline-block overflow-visible"
-    style={`width:0.78em;height:0.54em;transform:translateY(0.08em);${variant === 'full' ? 'margin:0 0.04em' : ''}`}
+    class="inline-block shrink-0 overflow-visible"
+    style="height:0.92em;width:1.78em;color:var(--brand-ink)"
   >
-    <path
-      d="M46 72 L96 72 L100 92 Q103 104 112 104 L128 104 Q137 104 140 92 L144 72 L194 72"
-      stroke-width="15"></path>
-    <path d="M98 112 A22 22 0 0 0 142 112" stroke-width="9"></path>
-    <path
-      d="M58 84 L76 166 Q82 182 100 182 L140 182 Q158 182 164 166 L182 84"
-      stroke-width="19"></path>
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(-24 0) scale(.82)">
+        <path d="M58 104 L76 186 Q82 202 100 202 L140 202 Q158 202 164 186 L182 104" stroke-width="24"></path>
+        <path d="M46 92 L96 92 L100 112 Q103 124 112 124 L128 124 Q137 124 140 112 L144 92 L194 92" stroke-width="20"></path>
+      </g>
+      <path d="M112 131 C134 131 132 120 146 120" stroke-width="10"></path>
+      <path d="M164 113h10M164 127h10" stroke-width="6"></path>
+      <circle cx="192" cy="120" r="18" stroke-width="9"></circle>
+    </g>
+    <rect x="143" y="108" width="23" height="24" rx="6" fill="currentColor"></rect>
+    <g fill="currentColor">
+      <circle cx="203.6" cy="88" r="6.5"></circle>
+      <circle cx="226" cy="120" r="6.5"></circle>
+      <circle cx="203.6" cy="152" r="6.5"></circle>
+    </g>
   </svg>
-  {variant === 'full' && <span>kafi</span>}
+  {variant === 'full' && <span>dukafi</span>}
 </span>
