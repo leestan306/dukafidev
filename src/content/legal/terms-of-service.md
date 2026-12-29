@@ -18,7 +18,7 @@ you confirm you may bind it.
 ## 1. What Dukafi is
 
 Dukafi lets you build and run an online shop: a website on
-`<your-name>.dukafi.shop` or your own domain, products, orders, payments
+`<your-name>.dukafi.store` or your own domain, products, orders, payments
 through providers you connect, email and SMS through providers you connect,
 and an AI assistant. **You** sell to your customers; Dukafi is not a party to
 your sales, does not hold your customers' money, and is not a payment

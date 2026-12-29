@@ -52,7 +52,7 @@ const amount = (key: string, value: number) => (key === 'storageBytes' ? `${Math
             <span data-per class="text-sm text-muted-foreground">{plan.priceCents === 0 ? ' forever' : ' / month'}</span>
           </p>
           <ul class="mt-6 flex-1 space-y-2 text-sm">
-            <li class="flex gap-2"><span class="text-brand-ink">✓</span><span>{plan.priceCents === 0 ? 'Your shop at yourshop.dukafi.shop' : <><b class="font-semibold">Your own domain</b>, e.g. yourshop.co.ke</>}</span></li>
+            <li class="flex gap-2"><span class="text-brand-ink">✓</span><span>{plan.priceCents === 0 ? 'Your shop at yourshop.dukafi.store' : <><b class="font-semibold">Your own domain</b>, e.g. yourshop.co.ke</>}</span></li>
             {limits.map(([key, label]) => (
               <li class="flex gap-2"><span class="text-brand-ink">✓</span><span><b data-limit={key} class="font-semibold">{amount(key, plan[key])}</b> {label}</span></li>
             ))}
