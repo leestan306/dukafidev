@@ -10,4 +10,10 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   integrations: [react()],
+  // Also 308s in vercel.json; these meta-refresh pages are the fallback.
+  redirects: {
+    '/privacy-policy': '/privacy',
+    '/terms-of-service': '/terms',
+    '/cookie-policy': '/cookies',
+  },
 })

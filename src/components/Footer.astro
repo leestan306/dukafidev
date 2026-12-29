@@ -30,6 +30,15 @@ const columns = [
   },
 ]
 
+const legal = [
+  ['Privacy', '/privacy'],
+  ['Terms', '/terms'],
+  ['Cookies', '/cookies'],
+  ['Acceptable use', '/acceptable-use'],
+  ['DPA', '/dpa'],
+  ['Sub-processors', '/sub-processors'],
+]
+
 const year = new Date().getFullYear()
 ---
 
@@ -76,7 +85,18 @@ const year = new Date().getFullYear()
     <div
       class="mt-16 flex flex-col gap-3 border-t border-rule pt-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
     >
-      <p>© {year} Dukafi. All rights reserved.</p>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <p>© {year} Dukafi. All rights reserved.</p>
+        <nav aria-label="Legal" class="flex flex-wrap gap-x-5 gap-y-2">
+          {
+            legal.map(([label, href]) => (
+              <a href={href} class="transition-colors hover:text-foreground">
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
       <p>
         The visual editor is a fork of
         <a
