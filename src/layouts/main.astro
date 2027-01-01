@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css'
+import Referral from '@/components/Referral.astro'
 
 interface Props {
   title?: string
@@ -10,7 +11,7 @@ const {
   title = 'Dukafi: your shop online, built with you by AI',
   description =
     'Open an online shop in Kenya in minutes. Start from a template or let AI build the pages, ' +
-    'add your products and take M-Pesa and card payments. Free to start.',
+    'add your products and take M-Pesa and card payments. 7-day free trial.',
 } = Astro.props
 
 const site = 'https://dukafi.app'
@@ -62,5 +63,6 @@ const canonical = new URL(Astro.url.pathname, site).href
   </head>
   <body>
     <slot />
+    <Referral />
   </body>
 </html>

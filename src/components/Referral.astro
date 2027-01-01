@@ -1,0 +1,40 @@
+---
+import { DASHBOARD } from '@/lib/dashboard'
+---
+
+<!--
+  Keeps a shop badge's ref (and utm_ tags) for 60 days and adds them to every
+  sign-up link to the dashboard, including the template links drawn later.
+  See src/lib/referral.ts.
+-->
+<span hidden data-referral-dashboard={DASHBOARD}></span>
+<script>
+  import { captureReferral, withReferral } from '@/lib/referral'
+
+  const dashboard = document.querySelector<HTMLElement>('[data-referral-dashboard]')?.dataset.referralDashboard
+  let store: Storage | null = null
+  try {
+    store = window.localStorage
+  } catch {
+    store = null
+  }
+  const referral = captureReferral(window.location.search, store, Date.now())
+
+  if (dashboard && referral) {
+    const mark = (link: HTMLAnchorElement) => {
+      const href = link.getAttribute('href')
+      if (href) {
+        const next = withReferral(href, referral, dashboard)
+        if (next !== href) link.setAttribute('href', next)
+      }
+    }
+    document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(mark)
+    // Links drawn later (the template cards): marked as they are used.
+    for (const kind of ['pointerdown', 'focusin', 'click', 'auxclick']) {
+      document.addEventListener(kind, (event) => {
+        const link = (event.target as Element | null)?.closest?.('a[href]')
+        if (link instanceof HTMLAnchorElement) mark(link)
+      }, { capture: true })
+    }
+  }
+</script>

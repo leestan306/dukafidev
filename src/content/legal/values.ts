@@ -67,7 +67,7 @@ export const legalValues = {
 
   billing_interval_text: 'monthly or yearly',
   trial_text:
-    'paid plans have no free trial, but the Free plan is free with no time limit and every new account gets AI credits to start with',
+    'every new shop gets a 7-day free trial on its Starter plan; there is no free-forever plan, a shop not paid for when its trial ends stops until it is, and every new account gets AI credits to start with',
   // Credits never expire (BillingPlans): the else branch is unused today.
   credits_roll_over: true,
   topup_expiry_text: '12 months after purchase',

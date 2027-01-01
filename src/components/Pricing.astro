@@ -1,114 +1,162 @@
 ---
 import Section from './Section.astro'
 import { PLANS_API, SIGN_UP } from '@/lib/dashboard'
+import { BLURBS, FALLBACK, money, planFeatures, yearlyLine } from '@/lib/plans'
 
 /*
- * Today's plans, written into the page so it reads right with no script.
- * The script then reads the plans as sold now from the app (prices can be
- * changed there without rebuilding this site) and adds the yearly switch.
+ * Today's plans (FALLBACK), written into the page so it reads right with no
+ * script: both shop kinds are shown one after the other. The script turns
+ * them into Agency / Store tabs (Store first), reads the plans as sold now
+ * from the app (prices, limits and "Best for" can change there without
+ * rebuilding this site) and adds the yearly switch.
  */
-const plans = [
-  { id: 'free', name: 'Free', blurb: 'Try it out and make your first sales.', priceCents: 0, yearlyPriceCents: 0, storageBytes: 1e9, maxItems: 25, maxPages: 10, maxMembers: 2, maxForms: 1, maxTables: 2 },
-  { id: 'core', name: 'Core', blurb: 'For a shop that is selling every week.', priceCents: 499, yearlyPriceCents: 4491, storageBytes: 5e9, maxItems: 100, maxPages: 20, maxMembers: 5, maxForms: 4, maxTables: 4, featured: true },
-  { id: 'growth', name: 'Growth', blurb: 'For a bigger range and a team.', priceCents: 1999, yearlyPriceCents: 17991, storageBytes: 20e9, maxItems: 500, maxPages: 50, maxMembers: 20, maxForms: 10, maxTables: 10 },
-]
-const limits = [
-  ['maxItems', 'products'],
-  ['maxPages', 'pages'],
-  ['storageBytes', 'storage'],
-  ['maxMembers', 'admin users'],
-  ['maxForms', 'forms'],
-  ['maxTables', 'data tables'],
-] as const
-const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`
-const amount = (key: string, value: number) => (key === 'storageBytes' ? `${Math.round(value / 1e9)} GB` : String(value))
+const { plans, kinds, trialDays, yearlyDiscountPercent } = FALLBACK
+const order = ['store', 'agency'] as const
+const tabLabel = { store: 'Store', agency: 'Agency' }
+const kindOf = (id: string) => kinds.find((kind) => kind.id === id)!
 ---
 
 <Section
   id="pricing"
   eyebrow="Pricing"
-  title="Start free. Pay when the shop grows."
-  lede="Prices in US dollars. Change or cancel your plan any time from your dashboard."
+  title="Two kinds of shop. Try either for 7 days."
+  lede="Every shop starts with a 7-day free trial; there is no free-forever plan. You choose your shop's kind, a service agency or a physical products store, when you create it, and it can't be changed later. Prices in US dollars; change plan or cancel any time from your dashboard."
 >
   <div data-pricing data-api={PLANS_API} class="mt-12">
-    <div class="inline-flex rounded-lg border border-rule p-1 text-sm" role="group" aria-label="Billing period">
-      <button type="button" data-interval="monthly" aria-pressed="true" class="rounded-md px-4 py-1.5 font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground">Monthly</button>
-      <button type="button" data-interval="yearly" aria-pressed="false" class="rounded-md px-4 py-1.5 font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground">
-        Yearly <span data-discount class="text-brand-ink aria-pressed:text-inherit">· save 25%</span>
-      </button>
+    <div class="flex flex-wrap items-center gap-3">
+      <div data-tabs hidden class="inline-flex rounded-lg border border-rule p-1 text-sm" role="tablist" aria-label="Shop kind">
+        {order.map((kind) => (
+          <button type="button" role="tab" data-tab={kind} id={`pricing-tab-${kind}`} aria-controls={`pricing-${kind}`}
+            aria-selected={kind === 'store' ? 'true' : 'false'}
+            class="rounded-md px-4 py-1.5 font-medium aria-selected:bg-primary aria-selected:text-primary-foreground">{tabLabel[kind]}</button>
+        ))}
+      </div>
+      <div class="inline-flex rounded-lg border border-rule p-1 text-sm" role="group" aria-label="Billing period">
+        <button type="button" data-interval="monthly" aria-pressed="true" class="rounded-md px-4 py-1.5 font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground">Monthly</button>
+        <button type="button" data-interval="yearly" aria-pressed="false" class="rounded-md px-4 py-1.5 font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+          Yearly <span data-discount class="text-brand-ink aria-pressed:text-inherit">· save up to {yearlyDiscountPercent}%</span>
+        </button>
+      </div>
     </div>
 
-    <ul class="mt-8 grid gap-6 md:grid-cols-3">
-      {plans.map((plan) => (
-        <li data-plan={plan.id} data-month={plan.priceCents} data-year={plan.yearlyPriceCents}
-          class={`flex flex-col rounded-xl border p-7 ${plan.featured ? 'border-brand shadow-lg' : 'border-rule'}`}>
-          <div class="flex items-center gap-2">
-            <h3 class="font-heading text-2xl font-bold">{plan.name}</h3>
-            {plan.featured && <span class="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-brand-ink">Popular</span>}
-          </div>
-          <p class="mt-2 text-sm text-muted-foreground">{plan.blurb}</p>
-          <p class="mt-6">
-            <span data-price class="font-heading text-4xl font-bold">{plan.priceCents === 0 ? '$0' : money(plan.priceCents)}</span>
-            <span data-per class="text-sm text-muted-foreground">{plan.priceCents === 0 ? ' forever' : ' / month'}</span>
-          </p>
-          <ul class="mt-6 flex-1 space-y-2 text-sm">
-            <li class="flex gap-2"><span class="text-brand-ink">✓</span><span>{plan.priceCents === 0 ? 'Your shop at yourshop.dukafi.store' : <><b class="font-semibold">Your own domain</b>, e.g. yourshop.co.ke</>}</span></li>
-            {limits.map(([key, label]) => (
-              <li class="flex gap-2"><span class="text-brand-ink">✓</span><span><b data-limit={key} class="font-semibold">{amount(key, plan[key])}</b> {label}</span></li>
-            ))}
+    {order.map((kindId) => {
+      const kind = kindOf(kindId)
+      return (
+        <div data-panel={kindId} id={`pricing-${kindId}`} role="tabpanel" aria-labelledby={`pricing-tab-${kindId}`} class="mt-8">
+          <h3 class="font-heading text-xl font-bold">{kind.label}</h3>
+          <p data-summary class="mt-1 max-w-2xl text-sm text-muted-foreground">{kind.summary}</p>
+          <ul class="mt-6 grid gap-6 md:grid-cols-2">
+            {plans.filter((plan) => plan.kind === kindId).map((plan) => {
+              const featured = plan.level === 'growth'
+              return (
+                <li data-plan={plan.id} data-month={plan.priceCents} data-year={plan.yearlyPriceCents}
+                  class={`flex flex-col rounded-xl border p-7 ${featured ? 'border-brand shadow-lg' : 'border-rule'}`}>
+                  <div class="flex items-center gap-2">
+                    <h4 data-name class="font-heading text-2xl font-bold">{plan.name}</h4>
+                    {featured && <span class="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-brand-ink">Popular</span>}
+                  </div>
+                  <p class="mt-2 text-sm text-muted-foreground">{BLURBS[plan.level]}</p>
+                  <p class="mt-6">
+                    <span data-price class="font-heading text-4xl font-bold">{money(plan.priceCents)}</span>
+                    <span data-per class="text-sm text-muted-foreground"> / month</span>
+                  </p>
+                  <p data-alt class="mt-1 text-sm text-muted-foreground">or {yearlyLine(plan)}</p>
+                  <ul data-features class="mt-6 flex-1 space-y-2 text-sm">
+                    {planFeatures(plan, kind.itemLabel).map((feature) => (
+                      <li class="flex gap-2"><span class="text-brand-ink">✓</span><span>{feature.strong && <b class="font-semibold">{feature.strong}</b>}{feature.strong && ' '}{feature.text}</span></li>
+                    ))}
+                  </ul>
+                  <a href={SIGN_UP} class={`mt-8 rounded-md px-5 py-2.5 text-center text-sm font-medium transition-opacity hover:opacity-90 ${featured ? 'bg-primary text-primary-foreground' : 'border border-border'}`}>
+                    Start <span data-trial-days>{trialDays}</span>-day free trial
+                  </a>
+                </li>
+              )
+            })}
           </ul>
-          <a href={SIGN_UP} class={`mt-8 rounded-md px-5 py-2.5 text-center text-sm font-medium transition-opacity hover:opacity-90 ${plan.featured ? 'bg-primary text-primary-foreground' : 'border border-border'}`}>
-            {plan.priceCents === 0 ? 'Start free' : `Choose ${plan.name}`}
-          </a>
-        </li>
-      ))}
-    </ul>
-    <p class="mt-6 text-sm text-muted-foreground">Every plan includes M-Pesa and card checkout, the blog, and AI credits to get you started.</p>
+        </div>
+      )
+    })}
+    <p class="mt-6 text-sm text-muted-foreground">Every plan includes the blog and AI credits to get you started. You can keep up to 2 shops on trial or unpaid at a time.</p>
   </div>
 </Section>
 
 <script>
-  type Plan = { id: string; priceCents: number; yearlyPriceCents: number; storageBytes: number; maxItems: number; maxPages: number; maxMembers: number; maxForms: number; maxTables: number }
+  import { money, planFeatures, yearlySaving, type Catalogue, type Feature, type Kind } from '@/lib/plans'
 
   const root = document.querySelector<HTMLElement>('[data-pricing]')
   if (root) setUp(root)
 
   function setUp(root: HTMLElement) {
     let interval: 'monthly' | 'yearly' = 'monthly'
-    const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`
+    let kind = 'store'
 
     const paint = () => {
       for (const card of root.querySelectorAll<HTMLElement>('[data-plan]')) {
         const month = Number(card.dataset.month), year = Number(card.dataset.year)
-        const price = card.querySelector<HTMLElement>('[data-price]')!, per = card.querySelector<HTMLElement>('[data-per]')!
-        if (month === 0) { price.textContent = '$0'; per.textContent = ' forever'; continue }
-        price.textContent = interval === 'yearly' ? money(year) : money(month)
-        per.textContent = interval === 'yearly' ? ' / year' : ' / month'
+        const yearly = { priceCents: month, yearlyPriceCents: year }
+        // Yearly: "$2.99/mo billed yearly ($35.88)"; monthly: "$3.99 / month", the yearly price under it.
+        card.querySelector<HTMLElement>('[data-price]')!.textContent = interval === 'yearly' ? money(Math.round(year / 12)) : money(month)
+        card.querySelector<HTMLElement>('[data-per]')!.textContent = interval === 'yearly' ? `/mo billed yearly (${money(year)})` : ' / month'
+        card.querySelector<HTMLElement>('[data-alt]')!.textContent = interval === 'yearly'
+          ? `save ${yearlySaving(yearly)}% against ${money(month)} a month`
+          : `or ${money(Math.round(year / 12))}/mo billed yearly (${money(year)})`
       }
       for (const button of root.querySelectorAll<HTMLButtonElement>('[data-interval]')) button.setAttribute('aria-pressed', String(button.dataset.interval === interval))
+      for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-tab]')) tab.setAttribute('aria-selected', String(tab.dataset.tab === kind))
+      for (const panel of root.querySelectorAll<HTMLElement>('[data-panel]')) panel.hidden = panel.dataset.panel !== kind
     }
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-interval]')) {
       button.addEventListener('click', () => { interval = button.dataset.interval as typeof interval; paint() })
+    }
+    const tabs = root.querySelector<HTMLElement>('[data-tabs]')!
+    tabs.hidden = false
+    for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+      tab.addEventListener('click', () => { kind = tab.dataset.tab!; paint() })
+    }
+    paint()
+
+    const featureItem = (feature: Feature) => {
+      const item = document.createElement('li')
+      item.className = 'flex gap-2'
+      const tick = document.createElement('span')
+      tick.className = 'text-brand-ink'
+      tick.textContent = '✓'
+      const text = document.createElement('span')
+      if (feature.strong) {
+        const strong = document.createElement('b')
+        strong.className = 'font-semibold'
+        strong.textContent = feature.strong
+        text.append(strong, ' ')
+      }
+      text.append(feature.text)
+      item.append(tick, text)
+      return item
     }
 
     // The plans as sold now; the written-in ones stay if the app can't be reached.
     fetch(root.dataset.api!, { headers: { accept: 'application/json' } })
       .then((response) => (response.ok ? response.json() : null))
-      .then((body: { plans?: Plan[]; yearlyDiscountPercent?: number } | null) => {
-        if (!body?.plans) return
+      .then((body: Partial<Catalogue> | null) => {
+        if (!Array.isArray(body?.plans)) return
+        const kinds = new Map<string, Kind>((body.kinds ?? []).map((k) => [k.id, k]))
         for (const plan of body.plans) {
           const card = root.querySelector<HTMLElement>(`[data-plan="${plan.id}"]`)
           if (!card) continue
           card.dataset.month = String(plan.priceCents)
           card.dataset.year = String(plan.yearlyPriceCents)
-          for (const cell of card.querySelectorAll<HTMLElement>('[data-limit]')) {
-            const value = plan[cell.dataset.limit as keyof Plan] as number
-            if (typeof value === 'number') cell.textContent = cell.dataset.limit === 'storageBytes' ? `${Math.round(value / 1e9)} GB` : String(value)
-          }
+          if (plan.name) card.querySelector<HTMLElement>('[data-name]')!.textContent = plan.name
+          if (typeof plan.maxItems === 'number') card.querySelector<HTMLElement>('[data-features]')!.replaceChildren(...planFeatures(plan, kinds.get(plan.kind)?.itemLabel).map(featureItem))
+        }
+        for (const [id, k] of kinds) {
+          const summary = root.querySelector<HTMLElement>(`[data-panel="${id}"] [data-summary]`)
+          if (summary && k.summary) summary.textContent = k.summary
+        }
+        if (typeof body.trialDays === 'number' && body.trialDays > 0) {
+          for (const days of root.querySelectorAll<HTMLElement>('[data-trial-days]')) days.textContent = String(body.trialDays)
         }
         const discount = root.querySelector<HTMLElement>('[data-discount]')
         if (discount && typeof body.yearlyDiscountPercent === 'number') {
-          discount.textContent = body.yearlyDiscountPercent > 0 ? `· save ${body.yearlyDiscountPercent}%` : ''
+          discount.textContent = body.yearlyDiscountPercent > 0 ? `· save up to ${body.yearlyDiscountPercent}%` : ''
         }
         paint()
       })

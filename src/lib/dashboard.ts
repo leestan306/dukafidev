@@ -1,5 +1,5 @@
 /**
- * Where the Dukafi app lives. Every "Start free", "Sign in" and "Use this
+ * Where the Dukafi app lives. Every "Start 7-day free trial", "Sign in" and "Use this
  * template" goes there. Baked in at build time (PUBLIC_DASHBOARD_URL); the
  * templates and prices themselves are read from it live, so a new template
  * or a price change needs no rebuild of this site.
